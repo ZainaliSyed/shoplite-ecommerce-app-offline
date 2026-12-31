@@ -68,3 +68,168 @@ Use the brief’s palette as starting tokens. Primary #007AFF, secondary #5856D6
 - [ ] Run the [core checklist](PLAN.md#acceptance-checklist) across iOS, Android and web. Capture screenshots or GIFs of Products, detail, Cart, Favourites, responsive web and deep links. Include a short demonstration of the eight bonuses.
 - [ ] Document setup, test commands and actual results, architectural trade-offs, storage schema, security, performance, accessibility, data assumptions and known limitations. Explain native scheme setup and web reload handling. Provide clean source history or a complete ZIP and supporting docs.
 - [ ] Track the email receipt confirmation and final delivery by 3 January 2027 at 4 PM UAE time separately. Sending, publishing and submitting require explicit authorization.
+
+## Optimization tests
+
+Each case verifies the corresponding [plan decision](PLAN.md#optimization-plan). Use fake timers, controllable promises, injected network and storage fakes for deterministic checks. Use device or browser traces for rendering, images, lifecycle and performance. All cases are pending.
+
+| Case | Decision | Scenario and expected result |
+| --- | --- | --- |
+| TC-101 | O01 · Debounce | Use fake timers for three quick edits. Expect one validation at 300 ms, immediate submit validation and no delayed callback after unmount. |
+| TC-102 | O02 · Throttle | Simulate 60 events in a second. Check bounded periodic updates, exact final offset and cleanup. Confirm scrolling and gesture animations remain smooth. |
+| TC-103 | O03 · Request cancellation | Cancel during fetch and retry delay. Resolve a late response after a newer success. Neither cache nor UI regresses and cancellation shows no error. |
+| TC-104 | O04 · Single-flight requests | Trigger all three concurrently. Count one GET, detach one consumer and confirm others receive the result. Verify a new request works after rejection. |
+| TC-105 | O05 · Normalized state | Load mixed ID types, reject duplicate normalized IDs, refresh a changed price and verify lookup, order and removal of absent products. |
+| TC-106 | O06 · Memoized selectors | Check reference equality and recomputation counts after unrelated actions. Change a relevant price or filter and verify the new result. |
+| TC-107 | O07 · Granular subscriptions | Profile toggling one favourite in Products. Unaffected visible cards should not commit another render. Verify badge updates independently. |
+| TC-108 | O08 · Optimistic updates | Hold storage writes pending, then reject. Verify immediate UI, visible retry, retained state and successful recovery without duplicating actions. |
+| TC-109 | O09 · Coalesced ordered writes | Hold write 1 while quantities 2–6 arrive. Only 6 follows 1. Check independent keys, failed-write retry, background flush and checkout clearing behind a pending write. |
+| TC-110 | O10 · Stale-while-revalidate | Delay the GET. Verify saved items appear first, success replaces them and failure retains them with timestamp and retry. Test cold offline launch separately. |
+| TC-111 | O11 · Backoff with jitter | Inject clock and randomness. Verify retry windows and cap for timeouts and 503, zero retries on 404 or bad data, and cancellation while waiting. |
+| TC-112 | O12 · Image caching and lazy loading | Trace cold and warm scrolling. Verify distant images wait, cacheable images are reused, recycled cards show the correct product and broken URLs show placeholders. |
+| TC-113 | O13 · List virtualization | Scroll 1,000 products, jump to last row and resize at 767 and 768 px. Verify bounded mounts, accurate offsets, no persistent gaps and readable scaled text. |
+| TC-114 | O14 · Idempotent checkout | Double-submit, replay approval and fail the cart save. Expect one mock charge, receipt and cart clear. Retrying persistence never repeats payment. |
+| TC-115 | O15 · Profiling and regression checks | Repeat search, scroll, cart edits and navigation on both fixtures. Report timings, frame drops, renders, writes, requests and remaining subscriptions against baseline. |
+
+### Measurement procedure
+
+1. Record commit, platform, device, OS or browser, refresh rate, fixture size, cache state and build configuration. Use the supplied 40 products and a deterministic 1,000-product fixture with unique IDs.
+2. Capture a baseline before tuning. Repeat the same scripted journey after changes with consistent cache conditions. Use three runs and at least 30 interactions per latency metric. Separate cold and warm image results.
+3. Measure input to presented frame in release builds. Report p95 search and cart latency, scroll frame drops and baseline deltas. Use profiling builds separately for React commit counts. Check subscriptions return to baseline after repeated mount and unmount cycles.
+4. Compare with the plan goals. Investigate regressions, record trade-offs and rerun after fixes. Attach evidence by case ID. If no baseline exists, record the first measurement as a baseline without claiming improvement.
+
+### Type safety verification
+
+- [ ] Inspect the effective TypeScript configuration with tsc --showConfig. Confirm strict mode, no disabled strict checks and coverage of source, mocks and tests. Check authored file extensions, lint for explicit any and review suppressions.
+- [ ] Record a successful npm run typecheck (tsc --noEmit) on a clean installation. A passing Jest run alone does not verify types.
+
+## Core scenario register
+
+Use the feature checks above for detailed setup. Run logic and component checks in Jest, navigation and persistence flows with integration tests, and platform interactions on devices and web. Record platform-specific evidence separately.
+
+### Catalog
+
+- [ ] TC-01 · Valid response displays products
+- [ ] TC-02 · Card shows image, name, price and category
+- [ ] TC-03 · Initial load shows skeletons
+- [ ] TC-04 · Valid empty catalog shows empty state
+- [ ] TC-05 · Failed refresh preserves available data
+- [ ] TC-06 · Retry restores results
+- [ ] TC-07 · Pull-to-refresh updates products
+- [ ] TC-08 · Broken image shows fallback
+- [ ] TC-09 · Card press opens correct ID
+- [ ] TC-10 · Both grids follow width breakpoint
+
+### Discovery
+
+- [ ] TC-11 · Name query finds matching products
+- [ ] TC-12 · Mixed case gives identical results
+- [ ] TC-13 · Surrounding spaces are ignored
+- [ ] TC-14 · Unmatched query offers recovery actions
+- [ ] TC-15 · Clearing query restores category results
+- [ ] TC-16 · Selected category limits results
+- [ ] TC-17 · Search and category use intersection
+- [ ] TC-18 · All removes category restriction
+- [ ] TC-19 · Indicator follows selected tab and respects reduced motion
+
+### Detail
+
+- [ ] TC-20 · All product fields render
+- [ ] TC-21 · Stock label matches quantity
+- [ ] TC-22 · Unavailable stock disables adding
+- [ ] TC-23 · Invalid ID offers safe return
+- [ ] TC-24 · Add increases cart quantity
+- [ ] TC-25 · Heart toggles saved status
+- [ ] TC-26 · Pinch zooms within bounds
+- [ ] TC-27 · Closing resets zoom
+- [ ] TC-28 · Missing metadata uses documented fallbacks
+
+### Cart
+
+- [ ] TC-29 · First add creates one line
+- [ ] TC-30 · Repeated add increments a single line
+- [ ] TC-31 · Distinct products retain separate quantities
+- [ ] TC-32 · Increment adds one
+- [ ] TC-33 · Decrement subtracts one
+- [ ] TC-34 · Remove deletes line
+- [ ] TC-35 · Quantity never becomes negative
+- [ ] TC-36 · Stock ceiling holds
+- [ ] TC-37 · Subtotal sums line amounts
+- [ ] TC-38 · Grand total matches specified fees
+- [ ] TC-39 · Badge sums units
+- [ ] TC-40 · Last removal shows empty state
+- [ ] TC-41 · Rapid taps preserve valid updates
+- [ ] TC-42 · Decimal calculations match integer cents
+- [ ] TC-43 · Restart restores cart
+
+### Saved products and history
+
+- [ ] TC-44 · Save adds favourite
+- [ ] TC-45 · Unsave removes favourite
+- [ ] TC-46 · Repeated save creates no duplicate
+- [ ] TC-47 · Restart retains favourites
+- [ ] TC-48 · Empty favourites offers discovery
+- [ ] TC-49 · Heart state agrees across screens
+- [ ] TC-50 · Visit adds recent product
+- [ ] TC-51 · Eleventh distinct visit evicts oldest
+- [ ] TC-52 · Revisit moves item to front
+- [ ] TC-53 · Repeated visits keep one entry
+- [ ] TC-54 · Restart restores recent order
+
+### Checkout
+
+- [ ] TC-55 · Empty cart cannot proceed
+- [ ] TC-56 · Required fields report errors
+- [ ] TC-57 · Whitespace alone fails validation
+- [ ] TC-58 · Inline errors identify invalid fields
+- [ ] TC-59 · Valid address opens review
+- [ ] TC-60 · Review matches cart and totals
+- [ ] TC-61 · Back retains address
+- [ ] TC-62 · Approved mock payment succeeds
+- [ ] TC-63 · Decline retains retry option
+- [ ] TC-64 · Repeated submit starts one attempt
+- [ ] TC-65 · Confirmation shows reference and amount
+- [ ] TC-66 · Success clears purchased lines
+- [ ] TC-67 · Failure preserves cart
+- [ ] TC-68 · Changed stock blocks stale submission
+
+### Offline and storage
+
+- [ ] TC-69 · Offline first launch uses bundle
+- [ ] TC-70 · Success caches catalog
+- [ ] TC-71 · Offline restart uses cache
+- [ ] TC-72 · Offline banner reflects connectivity
+- [ ] TC-73 · Reconnect refreshes catalog
+- [ ] TC-74 · Corrupt key recovers independently
+- [ ] TC-75 · Write failure offers retry
+- [ ] TC-76 · Timeout ends in recoverable state
+- [ ] TC-77 · Malformed response rejected
+- [ ] TC-78 · Bad response preserves last good cache
+- [ ] TC-79 · Hydration cannot erase new edits
+- [ ] TC-80 · Both input shapes normalize consistently
+
+### Navigation
+
+- [ ] TC-81 · All three tabs open
+- [ ] TC-82 · myshoplite://product/1 opens item 1
+- [ ] TC-83 · /product/1 opens item 1
+- [ ] TC-84 · Invalid link offers recovery
+- [ ] TC-85 · Cold link waits for hydration
+- [ ] TC-86 · Warm link changes detail
+- [ ] TC-87 · Web reload retains detail
+- [ ] TC-88 · Back and checkout guards prevent invalid routes
+
+### Accessibility and performance
+
+- [ ] TC-89 · Controls expose meaningful labels
+- [ ] TC-90 · VoiceOver and TalkBack announce states
+- [ ] TC-91 · Keyboard focus and Enter work
+- [ ] TC-92 · Reduced motion suppresses nonessential animations
+- [ ] TC-93 · 767 px shows one column and 768 px two
+- [ ] TC-94 · Rotation recalculates grid
+- [ ] TC-95 · Large text remains readable
+- [ ] TC-96 · Offscreen images load lazily
+- [ ] TC-97 · Unrelated cards avoid extra commits
+- [ ] TC-98 · FlatList offsets match rows
+- [ ] TC-99 · CartScreen matches reviewed snapshot
+- [ ] TC-100 · Detail add increments tab badge

@@ -15,20 +15,21 @@ flowchart TB
   router --> tabs["Products · Cart · Favourites"]
   router --> detail["Product detail · /product/[id]"]
   tabs -->|Cart| checkout["Checkout provider · local state machine"]
-  checkout -->|submit once| payment["Injected mock payment service"]
+  guard -->|submit once| payment["Injected mock payment service"]
   payment -.->|result| checkout
   subgraph views["Presentation"]
     screen["Feature screen · container"] --> card["Composed views · cards, controls, empty states"]
     card -.->|events| screen
-    screen --> hooks["Hook facades · useProducts, useCart, useCheckout"]
+    screen --> hooks["O01 address debounce · O02 scroll throttle · feature hooks"]
+    card --> list["O12 lazy cached images · O13 virtualized grid"]
   end
   tabs --> screen
   detail --> screen
   checkout --> screen
   subgraph app["Application and domain"]
-    commands["Typed actions and async thunks"] --> slices["Reducers · catalog, cart, favourites, history"]
+    commands["Typed actions and async thunks"] --> slices["O05 normalized catalog · O08 optimistic cart and favourites · history"]
     slices --> rules["Pure rules · stock, quantities, history limits"]
-    slices -.-> selectors["Memoized selectors · filtered products, badge, totals"]
+    slices -.-> selectors["O06 memoized selectors · O07 per-item subscriptions"]
   end
   hooks --> commands
   selectors -.-> hooks
@@ -36,7 +37,9 @@ flowchart TB
   checkout -->|purchase completed| commands
   commands -->|load or refresh| port["Catalog repository contract"]
   port -.->|validated result| commands
-  slices -->|after hydration| listener["Listener middleware · ordered snapshot writes"]
+  slices -->|after hydration| listener["O09 listener · coalesce and serialize per key"]
+  checkout --> guard["O14 attempt ID and receipt guard"]
+  screen -.-> metrics["O15 profiling and regression evidence"]
   listener --> storage["AsyncStorage · cart, favourites, history"]
   storage -.->|bootstrap reads| commands
 ```
@@ -53,11 +56,16 @@ flowchart TD
   bundle --> adapter["Product adapter · validate and normalize"]
   adapter -->|valid bundle| show
   adapter -->|invalid bundle| error["Recoverable startup error · retry"]
-  show --> refresh["Background revalidation"]
+  show --> refresh["O10 stale-while-revalidate"]
   trigger["Reconnect or manual refresh"] --> refresh
-  refresh --> api["Remote source · one bounded request"]
+  refresh --> shared["O04 share one refresh per catalog"]
+  shared --> api["O03 abortable GET with timeout"]
+  api -->|transient failure| delay["O11 capped backoff with jitter"]
+  delay -->|budget remaining| api
+  delay -->|exhausted| stale
   api -->|response| normalize["Same product adapter · remote input"]
-  api -->|timeout or HTTP error| stale["Keep current data · show status and retry"]
+  api -->|permanent HTTP error| stale["Keep current data · show status and retry"]
+  api -->|superseded| drop["Discard late result without retry"]
   normalize -->|invalid| stale
   normalize -->|valid including empty| publish["Update Redux and timestamp"]
   publish --> save["Persist versioned normalized catalog"]
@@ -199,3 +207,12 @@ stateDiagram-v2
 ```
 
 Use a discriminated union so only Processing has an active attempt ID and only Confirmed holds a receipt. A failed save after approval must never send a shopper back through payment.
+
+## Operation lifetimes
+
+- **Screen** — Cancel trailing address validation on blur, submit or unmount and validate immediately on blur or submit. Flush the final scroll offset on scroll end. Dispose of timers and subscriptions on unmount. Render the virtualized grid from IDs. Row containers select their own data and pass stable props to ProductCard.
+- **Repository** — Share one promise per catalog through the entire retry cycle. A departing subscriber detaches without aborting other consumers. Abort on repository disposal or explicit supersession. Release the matching in-flight entry in finally. Check generation before publishing and queue catalog writes in order so late results cannot overwrite newer data.
+- **Retry policy** — For catalog GET only, retry network failures, timeouts and transient 5xx responses up to three times with full jitter between zero and 1, 2 and 4 seconds respectively. Use a 5-second attempt timeout and a 20-second overall deadline including waits. Stop on cancellation, validation failure or permanent errors. Keep stale data visible. Never retry payment through this policy.
+- **Storage** — After hydration, write the first user snapshot immediately. Replace pending snapshots with the newest while a write runs. On backgrounding request a best-effort flush. On checkout success prioritize and await the cleared cart behind any active write. Failed saves retain the latest dirty snapshot. Abrupt termination can interrupt unsaved edits.
+- **Checkout** — Keep the attempt guard and simulated receipt in memory for the checkout session. Reuse a pending attempt and ignore duplicate callbacks. A fresh attempt follows a definitive decline and renewed review. This local simulation provides no cross-device payment guarantee.
+- **Types** — Use strict TypeScript for source, tests, fixtures and mocks. Brand or otherwise distinguish normalized cents from incoming decimal prices. Validate unknown external values before use. Narrow async states with exhaustive checks.

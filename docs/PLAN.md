@@ -50,3 +50,33 @@ This is a target schedule. A missed gate stays open and must be reported. Captur
 - [ ] Verify focus order, visible focus, Enter activation, VoiceOver and TalkBack announcements, selected states, descriptive labels and disabled controls. Use text alongside color for stock and errors.
 - [ ] Jest and React Native Testing Library cover ProductCard rendering and navigation. Cart reducer and selector tests cover add, adjust, remove and totals. Record passing output before marking complete.
 - [ ] README includes npm install, npm run ios, npm run android, npm run web, test commands, technical decisions, performance, security, data assumptions and limitations. Capture list, detail, cart, favourites, wide web layout and deep-link evidence. Keep commits focused. Prefer a public GitHub repository with clean history or supply the full source ZIP. Track receipt confirmation and submission separately. Publishing and emailing require separate instructions.
+
+## Optimization plan
+
+All 15 optimizations are committed scope alongside B1–B8. Each row links implementation intent to a numbered [verification case](ACCEPTANCE.md#optimization-tests). Timing values are initial tuning choices. Record any changes and supporting measurements.
+
+| ID | Optimization | Decision | Test |
+| --- | --- | --- | --- |
+| O01 | Debounce | Delay live address validation 300 ms after the last edit. Validate immediately on submit. Keep local search instant. | TC-101 |
+| O02 | Throttle | Limit JS scroll-position bookkeeping to once per 100 ms. Capture the final offset on scroll end. | TC-102 |
+| O03 | Request cancellation | Abort obsolete catalog work with AbortController. Guard commits with a request generation ID. | TC-103 |
+| O04 | Single-flight requests | Share one in-flight catalog operation across launch, reconnect and refresh. | TC-104 |
+| O05 | Normalized state | Use createEntityAdapter with string IDs and stable catalog ordering. | TC-105 |
+| O06 | Memoized selectors | Use createSelector for filtered IDs, totals and saved lists. | TC-106 |
+| O07 | Granular subscriptions | Subscribe each card container to its product and saved status. Keep view props stable. | TC-107 |
+| O08 | Optimistic updates | Update cart and favourites synchronously after local validation. Expose unsaved changes. | TC-108 |
+| O09 | Coalesced ordered writes | Keep one active write and the latest pending snapshot per storage key. Flush critical changes immediately. | TC-109 |
+| O10 | Stale-while-revalidate | Render valid cache before refreshing. Fall back to bundled data and label stale results. | TC-110 |
+| O11 | Backoff with jitter | Bound transient catalog GET retries. Skip permanent failures and explicit cancellation. | TC-111 |
+| O12 | Image caching and lazy loading | Use expo-image with supported memory and disk caching, viewport-based loading and local fallback. | TC-112 |
+| O13 | List virtualization | Tune FlatList with measured row offsets, windowing and batch sizes. Allow dynamic heights. | TC-113 |
+| O14 | Idempotent checkout | Deduplicate mock submissions by attempt ID and consume a successful receipt once. | TC-114 |
+| O15 | Profiling and regression checks | Capture repeatable release measurements and compare with a recorded baseline. | TC-115 |
+
+**Delivery order** — Establish O15 fixtures and baseline procedures during foundation. Implement O02–O07 and O10–O13 with the catalog. Implement O01, O08, O09 and O14 with shopping and checkout. Repeat O15 before handoff. Keep results pending until recorded.
+
+**Performance goals** — On a named 60 Hz reference device aim for smooth 60 FPS scrolling and under 100 ms from input to visible local search or cart feedback for the 40-item fixture. Report dropped frames and p95 interaction latency. Run the 1,000-item fixture separately to identify scaling issues. Treat duplicate requests, duplicate approvals, stale overwrites and leaked subscriptions as correctness failures.
+
+## Strict TypeScript release gate
+
+Use .ts and .tsx for all authored application and test code, including mocks and helpers. Extend the Expo TypeScript base with "strict": true. Include source and tests in type checking. Require npm run typecheck (tsc --noEmit) to exit successfully. Keep JSON data and tool-specific configuration in their required formats.

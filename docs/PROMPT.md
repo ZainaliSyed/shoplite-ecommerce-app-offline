@@ -52,3 +52,31 @@ Verify the architecture with focused tests alongside each feature.
 Run type checking, lint, tests and available platform checks. Complete both checklists in docs/PLAN.md and docs/ACCEPTANCE.md. Keep unchecked items visible until supported by evidence. Report commands, results and any platform or accessibility checks that remain unverified. Never imply that a build check proves device behavior.
 
 Provide a README with exact setup and run commands, design decisions, data assumptions, persistence behavior, security and performance trade-offs, test instructions and deep-link examples. Explain the implemented pattern choices through a product refresh and a checkout attempt. Keep the three diagrams consistent with shipped behavior. Include genuine screenshots or GIFs for the required flows where available. Prepare the source for handoff. Do not publish a repository, send an email or submit the assignment without explicit authorization.
+
+## Required optimization work
+
+Implement all [15 optimization decisions](PLAN.md#optimization-plan) and verify [TC-101 through TC-115](ACCEPTANCE.md#optimization-tests). Apply these throughout the feature work.
+
+- **O01 · Debounce** — Delay live address validation 300 ms after the last edit. Validate immediately on submit. Keep local search instant.
+- **O02 · Throttle** — Limit JS scroll-position bookkeeping to once per 100 ms. Capture the final offset on scroll end.
+- **O03 · Request cancellation** — Abort obsolete catalog work with AbortController. Guard commits with a request generation ID.
+- **O04 · Single-flight requests** — Share one in-flight catalog operation across launch, reconnect and refresh.
+- **O05 · Normalized state** — Use createEntityAdapter with string IDs and stable catalog ordering.
+- **O06 · Memoized selectors** — Use createSelector for filtered IDs, totals and saved lists.
+- **O07 · Granular subscriptions** — Subscribe each card container to its product and saved status. Keep view props stable.
+- **O08 · Optimistic updates** — Update cart and favourites synchronously after local validation. Expose unsaved changes.
+- **O09 · Coalesced ordered writes** — Keep one active write and the latest pending snapshot per storage key. Flush critical changes immediately.
+- **O10 · Stale-while-revalidate** — Render valid cache before refreshing. Fall back to bundled data and label stale results.
+- **O11 · Backoff with jitter** — Bound transient catalog GET retries. Skip permanent failures and explicit cancellation.
+- **O12 · Image caching and lazy loading** — Use expo-image with supported memory and disk caching, viewport-based loading and local fallback.
+- **O13 · List virtualization** — Tune FlatList with measured row offsets, windowing and batch sizes. Allow dynamic heights.
+- **O14 · Idempotent checkout** — Deduplicate mock submissions by attempt ID and consume a successful receipt once.
+- **O15 · Profiling and regression checks** — Capture repeatable release measurements and compare with a recorded baseline.
+
+Follow the repository cancellation, retry and persistence rules in [architecture](ARCHITECTURE.md#operation-lifetimes). Keep timers, promises and abort controllers outside Redux state. Inject timing and randomness for deterministic tests. Use immediate feedback for local search and cart controls. Keep UI-thread gestures independent of JS throttling.
+
+Trace TC-01 through TC-115 to automated tests or manual evidence. Include a Performance & Optimization section in the README describing the problem, implementation, measurement method, baseline, results and trade-offs. Separate release timing from diagnostic profiling. Report missing evidence honestly.
+
+## Strict TypeScript gate
+
+Set "strict": true explicitly in tsconfig.json extending the Expo base. Include all application code, test helpers, mocks and tests. Author them in .ts or .tsx. Type navigation parameters, Redux hooks, repository contracts, component props and async results. Narrow unknown inputs at runtime. Reject explicit any, unchecked casts used to bypass validation and blanket type suppressions. Run npm run typecheck using tsc --noEmit and record the outcome. Preserve required JSON data and tool configuration formats.
