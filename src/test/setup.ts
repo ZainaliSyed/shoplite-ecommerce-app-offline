@@ -15,3 +15,8 @@ jest.mock('react-native-reanimated', () => ({
   ...jest.requireActual('react-native-reanimated/mock'),
   useReducedMotion: () => true,
 }));
+// Use a plain host view in renderer tests. Swipe physics need a native runtime.
+jest.mock(
+  'react-native-gesture-handler/ReanimatedSwipeable',
+  () => jest.requireActual('react-native').View,
+);

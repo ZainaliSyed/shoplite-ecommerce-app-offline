@@ -1,3 +1,4 @@
+import { productImage } from '@/features/catalog/data/productImages';
 import { useState, type ReactNode } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { Image } from 'expo-image';
@@ -42,28 +43,29 @@ export function Button({
   );
 }
 export function Photo({ url, name, height = 180 }: { url: string; name: string; height?: number }) {
+  const source = productImage(url, name);
   const [failed, setFailed] = useState('');
   return (
     <View
       style={{
         height,
-        backgroundColor: '#E7ECFA',
+        backgroundColor: '#F3F5F9',
         justifyContent: 'center',
         alignItems: 'center',
         overflow: 'hidden',
         borderRadius: 14,
       }}
     >
-      {failed === url || !/^https?:/.test(url) ? (
+      {failed === url || source === undefined ? (
         <Text style={s.sub}>📦 Image unavailable</Text>
       ) : (
         <Image
-          source={url}
+          source={source}
           accessibilityLabel={name + ' image'}
           style={StyleSheet.absoluteFill}
           recyclingKey={url}
           cachePolicy="memory-disk"
-          contentFit="cover"
+          contentFit="contain"
           onError={() => setFailed(url)}
         />
       )}
@@ -89,9 +91,9 @@ export const s = StyleSheet.create({
   box: { borderRadius: 20, padding: 16, gap: 12, backgroundColor: c.surface },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.8, color: c.ink },
-  bold: { fontWeight: '700', fontSize: 16, color: c.ink },
-  price: { fontSize: 19, color: c.primary, fontWeight: '700' },
-  sub: { fontSize: 14, lineHeight: 21, color: c.muted },
+  bold: { fontWeight: '700', fontSize: 17, color: c.ink },
+  price: { fontSize: 20, color: c.primary, fontWeight: '700' },
+  sub: { fontSize: 14, lineHeight: 22, color: c.muted },
   input: {
     backgroundColor: 'white',
     padding: 14,

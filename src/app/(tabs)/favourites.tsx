@@ -12,7 +12,7 @@ export default function Favourites() {
   return (
     <Grid
       ids={ids}
-      empty={<RouteMessage title="No favourites yet" body="💝 Tap a heart to save a product." />}
+      empty={<RouteMessage title="No favourites yet" body="Tap a heart to save a product." />}
     />
   );
 }

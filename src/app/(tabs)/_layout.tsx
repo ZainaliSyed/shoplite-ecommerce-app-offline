@@ -29,6 +29,7 @@ export default function TabLayout() {
           options={{
             title,
 
+            headerShown: name !== 'index',
             tabBarAccessibilityLabel: title,
             tabBarIcon: ({ color, size }) => (
               <View>

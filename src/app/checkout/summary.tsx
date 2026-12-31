@@ -1,11 +1,12 @@
-import { View, Text, Switch } from 'react-native';
+import { ActivityIndicator, View, Text, Switch } from 'react-native';
+import { Steps } from '@/features/checkout/Steps';
 import { useState } from 'react';
 import { Redirect, router } from 'expo-router';
 import { usePreventRemove } from '@react-navigation/native';
 import { useCheckout } from '@/features/checkout/session';
 import { selectCart } from '@/features/cart/model';
 import { useAppSelector } from '@/store';
-import { Page, s, Button, money } from '@/shared/ui/shop';
+import { Page, s, Button, money, Photo } from '@/shared/ui/shop';
 export default function Summary() {
   const { state, submit, review } = useCheckout();
   const [decline, setDecline] = useState(false);
@@ -19,6 +20,7 @@ export default function Summary() {
   const changed = current.signature !== order.signature;
   return (
     <Page>
+      <Steps step={2} />
       <View style={s.box}>
         <Text style={s.bold}>Deliver to {address.recipient}</Text>
         <Text style={s.sub}>
@@ -37,11 +39,16 @@ export default function Summary() {
       </View>
       <View style={s.box}>
         {order.lines.map((l) => (
-          <View key={l.id}>
-            <Text style={s.bold}>{l.product?.name}</Text>
-            <Text style={s.sub}>
-              {l.qty} × {money(l.product?.priceCents ?? 0)} = {money(l.amount)}
-            </Text>
+          <View key={l.id} style={s.row}>
+            <View style={{ width: 66 }}>
+              <Photo name={l.product?.name ?? l.id} url={l.product?.imageUrl ?? ''} height={66} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={s.bold}>{l.product?.name}</Text>
+              <Text style={s.sub}>
+                {l.qty} × {money(l.product?.priceCents ?? 0)} = {money(l.amount)}
+              </Text>
+            </View>
           </View>
         ))}
         <Text style={s.sub}>Subtotal {money(order.total)}</Text>
@@ -62,6 +69,7 @@ export default function Summary() {
           Payment unsuccessful. Your cart is saved. Turn off the simulated decline to retry.
         </Text>
       )}
+      {pending && <ActivityIndicator accessibilityLabel="Processing payment" />}
       {changed && !pending ? (
         <Button label="Cart changed · Review new totals" onPress={() => review(address)} />
       ) : (

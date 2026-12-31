@@ -1,3 +1,5 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Steps } from '@/features/checkout/Steps';
 import { Text } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
@@ -9,8 +11,13 @@ export default function Confirmation() {
   if (state.step !== 'confirmed') return <Redirect href="/cart" />;
   return (
     <Page>
-      <Animated.View entering={reduced ? undefined : FadeInDown} style={s.box}>
-        <Text style={s.title}>🎉 Order confirmed</Text>
+      <Steps step={3} />
+      <Animated.View
+        entering={reduced ? undefined : FadeInDown.duration(500)}
+        style={[s.box, { alignItems: 'center', paddingVertical: 36 }]}
+      >
+        <Ionicons color="#157F3D" size={72} name="checkmark-circle" />
+        <Text style={s.title}>Order confirmed</Text>
         <Text style={s.bold}>
           {state.receipt} · {money(state.total)}
         </Text>

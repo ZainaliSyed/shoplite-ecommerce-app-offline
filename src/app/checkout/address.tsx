@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useState, useEffect, useRef } from 'react';
+import { Steps } from '@/features/checkout/Steps';
 import { Text, TextInput, View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,6 +22,7 @@ const fields = [
 export default function AddressScreen() {
   const { state, review } = useCheckout();
   const valid = useAppSelector((s) => selectCart(s).valid);
+  const [active, setActive] = useState<string>();
   const focused = useIsFocused();
   const { control, trigger, handleSubmit } = useForm<Address>({
     resolver: zodResolver(addressSchema),
@@ -52,6 +55,7 @@ export default function AddressScreen() {
   if (!valid) return <Redirect href="/cart" />;
   return (
     <Page>
+      <Steps step={1} />
       <Text style={s.sub}>Demo checkout · Use a sample address. Nothing will be shipped.</Text>
       {fields.map(([name, label]) => (
         <Controller
@@ -60,26 +64,63 @@ export default function AddressScreen() {
           control={control}
           render={({ field, fieldState }) => (
             <View style={{ gap: 6 }}>
-              <Text style={s.bold}>{label}</Text>
-              <TextInput
-                ref={field.ref}
-                accessibilityLabel={label}
-                value={field.value}
-                style={s.input}
-                onChangeText={(value) => {
-                  field.onChange(value);
-                  clearTimeout(timers.get(name));
-                  timers.set(
-                    name,
-                    setTimeout(() => void trigger(name), 300),
-                  );
-                }}
-                onBlur={() => {
-                  clearTimeout(timers.get(name));
-                  field.onBlur();
-                  void trigger(name);
-                }}
-              />
+              <View
+                style={[
+                  s.input,
+                  {
+                    padding: 0,
+                    position: 'relative',
+                    borderColor: active === name ? '#1458D6' : '#DFE4EE',
+                  },
+                ]}
+              >
+                <View pointerEvents="none" style={{ position: 'absolute', left: 12, top: 19 }}>
+                  <Ionicons
+                    size={20}
+                    color="#535F73"
+                    name={name === 'recipient' ? 'person-outline' : 'location-outline'}
+                  />
+                </View>
+                <Text
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    top: active === name || field.value ? 5 : 18,
+                    left: 42,
+                    color: '#535F73',
+                    fontSize: active === name || field.value ? 12 : 16,
+                  }}
+                >
+                  {label}
+                </Text>
+                <TextInput
+                  ref={field.ref}
+                  accessibilityLabel={label}
+                  value={field.value}
+                  onFocus={() => setActive(name)}
+                  style={{
+                    paddingLeft: 42,
+                    paddingTop: 22,
+                    height: 58,
+                    fontSize: 16,
+                    color: '#14213D',
+                  }}
+                  onChangeText={(value) => {
+                    field.onChange(value);
+                    clearTimeout(timers.get(name));
+                    timers.set(
+                      name,
+                      setTimeout(() => void trigger(name), 300),
+                    );
+                  }}
+                  onBlur={() => {
+                    clearTimeout(timers.get(name));
+                    setActive(undefined);
+                    field.onBlur();
+                    void trigger(name);
+                  }}
+                />
+              </View>
               {fieldState.error && (
                 <Text accessibilityRole="alert" style={s.danger}>
                   {fieldState.error.message}

@@ -86,3 +86,54 @@ test('search and category combine and can be reset', async () => {
   fireEvent.press(screen.getByText('Show all products'));
   expect(screen.getByText('40 products')).toBeTruthy();
 });
+
+test('TC-119 demo inventory shows without refresh failure messaging', async () => {
+  openRoute('/');
+  expect(await screen.findByText('Demo inventory')).toBeTruthy();
+  expect(screen.queryByText(/Retry|refresh failed|Live updates unavailable/i)).toBeNull();
+});
+test('TC-120 quick add updates cart without opening details', async () => {
+  openRoute('/');
+  fireEvent.press(await screen.findByLabelText('Quick add Wireless Headphones'));
+  fireEvent.press(screen.getByLabelText('Cart'));
+  expect(await screen.findByText('$59.99 each')).toBeTruthy();
+});
+test('TC-121 sold out quick add disabled', async () => {
+  openRoute('/');
+  expect(await screen.findByLabelText('Quick add Gaming Mouse')).toBeDisabled();
+});
+test('TC-122 quick add stops at available stock', async () => {
+  openRoute('/');
+  const quick = await screen.findByLabelText('Quick add Mechanical Keyboard');
+  fireEvent.press(quick);
+  fireEvent.press(quick);
+  expect(quick).toBeDisabled();
+});
+test('TC-123 detail adds selected quantity and enforces cap', async () => {
+  openRoute('/product/4');
+  fireEvent.press(await screen.findByLabelText('Increase Mechanical Keyboard'));
+  expect(screen.getByLabelText('Increase Mechanical Keyboard')).toBeDisabled();
+  fireEvent.press(screen.getByLabelText('Add to cart'));
+  expect(screen.getByText('View cart · 2 added')).toBeTruthy();
+  expect(screen.getByLabelText('Add to cart')).toBeDisabled();
+});
+test('TC-124 bin and undo restore the last cart line', async () => {
+  openRoute('/');
+  fireEvent.press(await screen.findByLabelText('Quick add Wireless Headphones'));
+  fireEvent.press(screen.getByLabelText('Cart'));
+  fireEvent.press(await screen.findByLabelText('Remove Wireless Headphones'));
+  expect(screen.getByText('Your cart is empty')).toBeTruthy();
+  fireEvent.press(screen.getByLabelText('Undo'));
+  expect(screen.getByText('Grand total')).toBeTruthy();
+});
+test('TC-125 reduced motion still allows saving an item', async () => {
+  openRoute('/product/2');
+  fireEvent.press(await screen.findByLabelText('Add to favourites'));
+  expect(screen.getByLabelText('Remove from favourites')).toBeTruthy();
+});
+test('TC-126 clear icon restores all search results', async () => {
+  openRoute('/');
+  fireEvent.changeText(await screen.findByLabelText('Search products'), 'sneakers');
+  fireEvent.press(screen.getByLabelText('Clear search'));
+  expect(screen.getByText('40 products')).toBeTruthy();
+});

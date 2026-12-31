@@ -1,75 +1,154 @@
 import { router } from 'expo-router';
-import { View, Text } from 'react-native';
+import { Text, View, Platform, ScrollView } from 'react-native';
+import { useEffect, useState } from 'react';
+import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Animated, { FadeOutLeft, useReducedMotion } from 'react-native-reanimated';
 import { useAppSelector, useAppDispatch } from '@/store';
 import { cart, selectCart } from '@/features/cart/model';
 import { RouteMessage } from '@/shared/ui/RouteMessage';
-import { s, Page, Button, Photo, money } from '@/shared/ui/shop';
+import { Button, s, money, Photo, feedback } from '@/shared/ui/shop';
+import { Dock, Stepper, IconButton } from '@/shared/ui/Controls';
 export default function Cart() {
-  const { lines, total, valid } = useAppSelector(selectCart),
-    dispatch = useAppDispatch();
-  if (!lines.length)
-    return <RouteMessage title="Your cart is empty" body="🛒 Find something you like." />;
+  const { lines, count, total, valid } = useAppSelector(selectCart);
+  const dispatch = useAppDispatch(),
+    reduced = useReducedMotion();
+  const [removed, setRemoved] = useState<{ id: string; qty: number; name: string } | null>(null);
+  useEffect(() => {
+    if (!removed) return;
+    const timer = setTimeout(() => setRemoved(null), 5000);
+    return () => clearTimeout(timer);
+  }, [removed]);
   return (
-    <Page>
-      {lines.map(({ id, qty, product: p, amount, valid }) => (
-        <View key={id} style={s.box}>
+    <View style={{ flex: 1 }}>
+      {lines.length ? (
+        <ScrollView contentContainerStyle={s.page}>
           <View style={s.row}>
-            <View style={{ width: 80 }}>
-              <Photo name={p?.name ?? id} url={p?.imageUrl ?? ''} height={74} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={s.bold}>{p?.name ?? 'Unavailable item'}</Text>
-              {p && <Text style={s.sub}>{money(p.priceCents)} each</Text>}
-            </View>
-            {valid && <Text style={s.price}>{money(amount)}</Text>}
+            <Text style={s.title}>My cart</Text>
+            <Text style={s.sub}>{count + (count === 1 ? ' item' : ' items')}</Text>
           </View>
-          {!valid && (
-            <Text style={s.danger}>
-              Unavailable quantity · excluded from total. Reduce or remove this item.
-            </Text>
-          )}
-          <View style={[s.row, { flexWrap: 'wrap' }]}>
-            <Button
-              quiet
-              label={'Decrease ' + (p?.name ?? id)}
-              onPress={() => dispatch(cart.change({ id, delta: -1, limit: 0 }))}
-            >
-              <Text style={s.bold}>−</Text>
-            </Button>
-            <Text style={s.bold}>{qty}</Text>
-            <Button
-              quiet
-              label={'Increase ' + (p?.name ?? id)}
-              disabled={qty >= (p?.stock ?? 0)}
-              onPress={() => dispatch(cart.change({ id, delta: 1, limit: p?.stock ?? 0 }))}
-            >
-              <Text style={s.bold}>+</Text>
-            </Button>
-            <Button
-              quiet
-              label={'Remove ' + (p?.name ?? id)}
-              onPress={() => dispatch(cart.remove(id))}
-            >
-              <Text style={s.danger}>Remove</Text>
-            </Button>
+          {lines.map(({ id, qty, product: p, amount, valid }) => {
+            const name = p?.name ?? 'Unavailable item';
+            function remove() {
+              setRemoved({ id, qty, name });
+              dispatch(cart.remove(id));
+              feedback();
+            }
+            const bin = (
+              <IconButton
+                tone="danger"
+                icon="trash-outline"
+                label={'Remove ' + name}
+                onPress={remove}
+              />
+            );
+            const row = (
+              <View style={s.box}>
+                <View style={s.row}>
+                  <View style={{ width: 84 }}>
+                    <Photo name={p?.name ?? id} url={p?.imageUrl ?? ''} height={84} />
+                  </View>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={s.bold}>{name}</Text>
+                    {p && <Text style={s.sub}>{money(p.priceCents)} each</Text>}
+                    {valid && <Text style={s.price}>{money(amount)}</Text>}
+                  </View>
+                  {bin}
+                </View>
+                {!valid && (
+                  <Text style={s.danger}>
+                    Unavailable quantity · excluded from total. Reduce or remove this item.
+                  </Text>
+                )}
+                <View style={[s.row, { flexWrap: 'wrap' }]}>
+                  <Text style={s.sub}>Quantity</Text>
+                  <Stepper
+                    name={name}
+                    qty={qty}
+                    limit={p?.stock ?? 0}
+                    onChange={(delta) => {
+                      if (qty === 1 && delta === -1) remove();
+                      else dispatch(cart.change({ id, delta, limit: p?.stock ?? 0 }));
+                    }}
+                  />
+                </View>
+              </View>
+            );
+            return (
+              <Animated.View key={id} exiting={reduced ? undefined : FadeOutLeft.duration(220)}>
+                {Platform.OS === 'web' ? (
+                  row
+                ) : (
+                  <Swipeable
+                    enabled={!reduced}
+                    renderRightActions={() => (
+                      <View
+                        style={{
+                          width: 80,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          backgroundColor: '#FFEAF0',
+                        }}
+                      >
+                        <Text style={s.danger}>Delete</Text>
+                      </View>
+                    )}
+                    onSwipeableOpen={remove}
+                  >
+                    {row}
+                  </Swipeable>
+                )}
+              </Animated.View>
+            );
+          })}
+          <View style={s.box}>
+            <Text style={s.bold}>Order summary</Text>
+            <View style={s.row}>
+              <Text style={s.sub}>Subtotal</Text>
+              <Text>{money(total)}</Text>
+            </View>
+            <View style={s.row}>
+              <Text style={s.sub}>Shipping</Text>
+              <Text style={{ color: '#157F3D' }}>Free</Text>
+            </View>
           </View>
-        </View>
-      ))}
-      <View style={s.box}>
-        <View style={s.row}>
-          <Text style={s.sub}>Subtotal</Text>
-          <Text>{money(total)}</Text>
-        </View>
-        <View style={s.row}>
-          <Text style={s.bold}>Grand total</Text>
-          <Text style={s.price}>{money(total)}</Text>
-        </View>
-        <Button
-          label="Checkout"
-          disabled={!valid}
-          onPress={() => router.push('/checkout/address')}
+        </ScrollView>
+      ) : (
+        <RouteMessage
+          title="Your cart is empty"
+          body="Explore the collection to find your next favourite."
         />
-      </View>
-    </Page>
+      )}
+      {removed && (
+        <View style={[s.row, { padding: 12, backgroundColor: '#14213D' }]}>
+          <Text accessibilityLiveRegion="polite" style={{ color: 'white', flex: 1 }}>
+            {removed.name} removed
+          </Text>
+          <Button
+            label="Undo"
+            quiet
+            onPress={() => {
+              dispatch(cart.undo({ id: removed.id, qty: removed.qty }));
+              setRemoved(null);
+            }}
+          />
+        </View>
+      )}
+      {lines.length > 0 && (
+        <Dock>
+          <View style={s.row}>
+            <Text style={s.bold}>Grand total</Text>
+            <Text style={s.price}>{money(total)}</Text>
+          </View>
+          <Button
+            label="Checkout"
+            disabled={!valid}
+            onPress={() => {
+              setRemoved(null);
+              router.push('/checkout/address');
+            }}
+          />
+        </Dock>
+      )}
+    </View>
   );
 }

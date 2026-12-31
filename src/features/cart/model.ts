@@ -7,6 +7,18 @@ const slice = createSlice({
   initialState: (): Cart => ({}),
   reducers: {
     restore: (_, a: PayloadAction<Cart>) => a.payload,
+    add(
+      state,
+      {
+        payload: { id, amount, limit },
+      }: PayloadAction<{ id: string; amount: number; limit: number }>,
+    ) {
+      const next = (state[id] ?? 0) + amount;
+      if (Number.isSafeInteger(amount) && amount > 0 && next <= limit) state[id] = next;
+    },
+    undo(state, { payload: { id, qty } }: PayloadAction<{ id: string; qty: number }>) {
+      if (!state[id]) state[id] = qty;
+    },
     change(
       state,
       {

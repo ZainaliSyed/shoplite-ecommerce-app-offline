@@ -1,3 +1,4 @@
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { act, render, renderHook } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 import Cart from '@/app/(tabs)/cart';
@@ -5,14 +6,19 @@ import { cart } from '@/features/cart/model';
 import { readBundle } from '@/features/catalog/data/bundle';
 import { createAppStore } from '@/store';
 import { CheckoutProvider, useCheckout } from '@/features/checkout/session';
-test('CartScreen with two headphones', () => {
+test('CartScreen with two headphones', async () => {
   const store = createAppStore({ loadProducts: readBundle });
   store.dispatch(cart.restore({ '1': 2 }));
   const result = render(
     <Provider store={store}>
-      <Cart />
+      <SafeAreaInsetsContext.Provider value={{ top: 0, left: 0, right: 0, bottom: 0 }}>
+        <Cart />
+      </SafeAreaInsetsContext.Provider>
     </Provider>,
   );
+  await act(async () => {
+    await Promise.resolve();
+  });
   expect(result.toJSON()).toMatchSnapshot();
 });
 

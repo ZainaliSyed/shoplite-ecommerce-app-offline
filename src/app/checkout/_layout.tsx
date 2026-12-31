@@ -3,7 +3,7 @@ import { CheckoutProvider } from '@/features/checkout/session';
 export default function CheckoutLayout() {
   return (
     <CheckoutProvider>
-      <Stack>
+      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerBackTitle: '' }}>
         <Stack.Screen name="address" options={{ title: 'Shipping address' }} />
         <Stack.Screen name="summary" options={{ title: 'Order summary' }} />
         <Stack.Screen

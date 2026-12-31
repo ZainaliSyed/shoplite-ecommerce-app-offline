@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFileSync, statSync } from 'node:fs';
+import { resolve, extname, sep } from 'node:path';
+import { chromium } from 'playwright-core';
+const root = resolve('dist');
+const types: Record<string, string> = {
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.html': 'text/html',
+  '.ttf': 'font/ttf',
+  '.webp': 'image/webp',
+};
+const server = createServer((req, res) => {
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  let path = resolve(root, '.' + url.pathname);
+  if (!path.startsWith(root + sep) || !statSync(path, { throwIfNoEntry: false })?.isFile())
+    path = resolve(root, 'index.html');
+  res.setHeader('Content-Type', types[extname(path)] ?? 'application/octet-stream');
+  res.end(readFileSync(path));
+});
+const browser = await chromium.launch({ channel: 'chrome' });
+try {
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  const addr = server.address();
+  assert(addr && typeof addr !== 'string');
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 700 },
+    reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(9000);
+  const remote: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('picsum.photos')) remote.push(r.url());
+  });
+  const control = (name: string) => page.getByLabel(name, { exact: true }).last();
+  const click = (name: string) => control(name).click();
+  const done = (id: number) => console.log('Passed TC-' + id);
+  await page.goto('http://127.0.0.1:' + addr.port + '/product/1');
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  assert.equal(
+    await page.evaluate(async () => {
+      const key = (await caches.keys()).find((k) => k.startsWith('shoplite-'));
+      if (!key) return 0;
+      const cache = await caches.open(key);
+      const images = (await cache.keys()).filter((k) => k.url.endsWith('.webp'));
+      for (const image of images) {
+        const response = await cache.match(image);
+        if (!response) throw Error('missing photo');
+        const bitmap = await createImageBitmap(await response.blob());
+        if (bitmap.width !== 1000 || bitmap.height !== 1000) throw Error('wrong size');
+        bitmap.close();
+      }
+      return images.length;
+    }),
+    40,
+  );
+  done(128);
+  await page.context().setOffline(true);
+  await page.reload();
+  await control('Zoom image').waitFor();
+  await page.waitForFunction(() =>
+    Array.from(document.images).some((i) => i.naturalWidth === 1000),
+  );
+  done(129);
+  await click('Zoom image');
+  await click('Zoom in');
+  await click('Reset');
+  await click('Close');
+  done(130);
+  await click('Add to favourites');
+  await click('Add to cart');
+  const add = control('Add to cart');
+  const before = await add.boundingBox();
+  await page.mouse.move(150, 270);
+  await page.mouse.wheel(0, 560);
+  await page.waitForTimeout(400);
+  assert.equal((await add.boundingBox())?.y, before?.y);
+  done(131);
+  await click('View cart · 1 added');
+  await page.reload();
+  await control('Checkout').waitFor();
+  await page.waitForFunction(() =>
+    Array.from(document.images).some((i) => i.naturalWidth === 1000),
+  );
+  done(132);
+  const checkout = await control('Checkout').boundingBox();
+  assert(checkout && checkout.y + checkout.height <= 700);
+  await click('Remove Wireless Headphones');
+  await click('Undo');
+  await control('Checkout').waitFor();
+  done(133);
+  await click('Favourites');
+  await control('Wireless Headphones').waitFor();
+  await page.waitForFunction(() =>
+    Array.from(document.images).some(
+      (i) => i.naturalWidth === 1000 && i.getBoundingClientRect().width > 0,
+    ),
+  );
+  done(134);
+  await click('Products');
+  await control('Reopen Wireless Headphones').waitFor();
+  await control('Quick add Wireless Headphones').waitFor();
+  assert.deepEqual(remote, []);
+  done(135);
+} finally {
+  await browser.close();
+  server.close();
+}

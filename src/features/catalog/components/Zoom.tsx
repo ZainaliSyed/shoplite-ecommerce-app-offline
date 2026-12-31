@@ -1,3 +1,5 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { productImage } from '@/features/catalog/data/productImages';
 import { useState } from 'react';
 import { View, Modal, Pressable, Text } from 'react-native';
 import { GestureDetector, Gesture, GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -6,8 +8,9 @@ import { Image } from 'expo-image';
 import { Button, s } from '@/shared/ui/shop';
 import { SafeAreaView } from 'react-native-safe-area-context';
 export default function Zoom({ url, name }: { url: string; name: string }) {
+  const source = productImage(url, name);
   const [open, setOpen] = useState(false),
-    [failed, setFailed] = useState(!/^https?:/.test(url));
+    [failed, setFailed] = useState(false);
   const scale = useSharedValue(1),
     base = useSharedValue(1),
     x = useSharedValue(0),
@@ -47,7 +50,7 @@ export default function Zoom({ url, name }: { url: string; name: string }) {
     setOpen(false);
     change(1);
   }
-  if (failed) return <Text style={s.sub}>📦 Image unavailable</Text>;
+  if (failed || source === undefined) return <Text style={s.sub}>📦 Image unavailable</Text>;
   return (
     <>
       <Pressable
@@ -56,18 +59,33 @@ export default function Zoom({ url, name }: { url: string; name: string }) {
         onPress={() => setOpen(true)}
       >
         <Image
-          source={url}
+          source={source}
           accessibilityLabel={name}
-          style={{ height: 245, borderRadius: 16 }}
+          contentFit="contain"
+          style={{ height: 300, backgroundColor: '#F3F5F9', borderRadius: 20 }}
           onError={() => setFailed(true)}
         />
-        <Text style={s.sub}>Tap to zoom</Text>
+        <Text style={s.sub}>
+          <Ionicons name="expand-outline" size={16} /> Tap to zoom
+        </Text>
       </Pressable>
       <Modal visible={open} onRequestClose={close}>
         <GestureHandlerRootView style={{ flex: 1 }}>
           <SafeAreaView style={{ flex: 1, padding: 12, gap: 14 }}>
             <Button label="Close" onPress={close} />
-            <GestureDetector gesture={Gesture.Simultaneous(pinch, pan)}>
+            <GestureDetector
+              gesture={Gesture.Simultaneous(
+                pinch,
+                pan,
+                Gesture.Tap()
+                  .numberOfTaps(2)
+                  .onEnd(() => {
+                    scale.value = scale.value > 1 ? 1 : 2.5;
+                    x.value = 0;
+                    y.value = 0;
+                  }),
+              )}
+            >
               <View
                 style={{ flex: 1, overflow: 'hidden' }}
                 onLayout={(e) => {
@@ -77,7 +95,7 @@ export default function Zoom({ url, name }: { url: string; name: string }) {
               >
                 <Animated.View style={[{ flex: 1 }, style]}>
                   <Image
-                    source={url}
+                    source={source}
                     contentFit="contain"
                     style={{ flex: 1 }}
                     accessibilityLabel={name}

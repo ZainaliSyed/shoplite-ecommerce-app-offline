@@ -22,11 +22,15 @@ export default function RootLayout() {
         <ThemeProvider value={theme}>
           <StatusBar style="dark" />
           <Bootstrap>
-            <Stack>
+            <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerBackTitle: '' }}>
               <Stack.Screen name="(tabs)" options={{ title: 'ShopLite', headerShown: false }} />
               <Stack.Screen
                 name="product/[id]"
-                options={{ title: 'Product details', headerBackTitle: 'Back' }}
+                options={{
+                  title: 'Product details',
+                  headerBackButtonDisplayMode: 'minimal',
+                  headerBackTitle: '',
+                }}
               />
               <Stack.Screen name="checkout" options={{ title: 'ShopLite', headerShown: false }} />
             </Stack>
@@ -35,4 +39,15 @@ export default function RootLayout() {
       </Provider>
     </GestureHandlerRootView>
   );
+}
+
+if (
+  !__DEV__ &&
+  typeof window !== 'undefined' &&
+  typeof navigator !== 'undefined' &&
+  'serviceWorker' in navigator
+) {
+  void navigator.serviceWorker
+    .register('/sw.js')
+    .catch(() => console.warn('Offline installation unavailable'));
 }
