@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "ShopLite",
+    "slug": "shoplite-ecommerce-app-offline",
+    "version": "0.1.0",
+    "scheme": "myshoplite",
+    "newArchEnabled": true,
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": true },
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.zainalisyed.shoplite" },
+    "android": { "package": "com.zainalisyed.shoplite" },
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}

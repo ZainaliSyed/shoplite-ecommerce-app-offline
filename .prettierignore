@@ -1,0 +1,4 @@
+docs/
+package-lock.json
+expo-env.d.ts
+src/features/catalog/data/sample.json
