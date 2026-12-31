@@ -233,3 +233,30 @@ Use the feature checks above for detailed setup. Run logic and component checks 
 - [ ] TC-98 · FlatList offsets match rows
 - [ ] TC-99 · CartScreen matches reviewed snapshot
 - [ ] TC-100 · Detail add increments tab badge
+
+## UI refinement and offline assets
+
+Run npm run check for TC-116–127 and npm run test:web for TC-128–135. Results are recorded in [verification](VERIFICATION.md).
+
+| ID | Expected result |
+| --- | --- |
+| TC-116 | Every supplied product resolves to its indexed local photo. |
+| TC-117 | All 40 files are distinct WebP assets. |
+| TC-118 | An unrelated API product retains its remote URL. Missing sources use fallback handling. |
+| TC-119 | The local header says Demo inventory with no retry message. |
+| TC-120 | Quick add changes the cart from the grid. |
+| TC-121 | Quick add is disabled when stock is zero. |
+| TC-122 | The maximum quantity disables further additions. |
+| TC-123 | Detail quantity selection respects stock and adds that quantity. |
+| TC-124 | The bin removes a line and Undo restores it. Also verify native swipe removal. |
+| TC-125 | Reduced motion preserves favourite behavior. |
+| TC-126 | The clear icon resets the search. |
+| TC-127 | A load error displays the local fallback. |
+| TC-128 | All 40 cached photos decode at 1000 × 1000. |
+| TC-129 | A direct detail page reloads offline with a visible image. |
+| TC-130 | Offline zoom opens, enlarges, resets and closes. |
+| TC-131 | The purchase action stays in place during detail scrolling. |
+| TC-132 | The cart and photo persist after offline reload. |
+| TC-133 | Checkout remains visible and returns after removal and Undo. |
+| TC-134 | Saved products show an image offline. |
+| TC-135 | History and grid items appear without requesting Picsum. |

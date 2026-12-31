@@ -1,6 +1,6 @@
 # ShopLite verification
 
-The 115 cases in ACCEPTANCE.md are a specification. A row below describes evidence for a group, not a blanket pass for every case.
+The 135 cases in ACCEPTANCE.md are a specification. A row below describes evidence for a group, not a blanket pass for every case.
 
 | Cases | Evidence | Remaining checks |
 | --- | --- | --- |
@@ -17,10 +17,16 @@ The 115 cases in ACCEPTANCE.md are a specification. A row below describes eviden
 
 ## Automated results
 
-- npm run check passed with 4 suites, 23 tests and 1 snapshot. The strict configuration covers source, mocks and tests.
+- npm run check passed with 5 suites, 35 tests and 1 snapshot. The strict configuration covers source, mocks and tests.
 - Expo production exports completed for Android, iOS and web. Native screenshots use Expo Go. No signed standalone build was verified.
-- Screenshots show actual app renders. The bundled URLs are illustrative and may yield different photos across runs.
+- Screenshots show actual app renders. The catalog contact sheet shows all forty bundled WebP assets.
 
-## Initial web baseline
+## UI refinement verification
+
+TC-116–127 are Jest cases in photos.test.tsx and navigation.test.tsx. TC-128–135 passed in headless Chrome against the production web export. The test decodes every cached image and reloads a direct product URL and cart while offline. The updated Android and iOS export manifests each contain 40 WebP assets. An installed standalone native cold launch in airplane mode remains unverified.
+
+Android Expo Go showed the refined grid. Quick add, cart navigation and swipe removal produced the Undo snackbar. The iOS simulator showed the headphone image and a chevron-only back control. Chrome also completed review, simulated decline, retry and confirmation. Physical pinch behavior and screen reader traversal still require manual checks.
+
+## Initial web baseline (before UI refinement)
 
 The production web export was served to isolated headless Chrome with intercepted catalog responses. Generate 40 and 1,000 records by cycling the bundled records, assigning unique string IDs, stock 100 and category Electronics. Skip remote image downloads. At 767 and 768 logical pixels compare the first two cards' horizontal positions. Both fixtures switched from one to two columns. At 768 pixels alternate the search value between headphones and empty for 30 events. Measure from before the input event through two requestAnimationFrame callbacks and take the nearest-rank p95. Results were 33.7 ms and 34.0 ms respectively. This is a single-run baseline. Repeat across devices with live assets and record cart timings, frame drops, network counts and retained subscriptions before making performance claims.
