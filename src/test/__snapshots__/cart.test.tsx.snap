@@ -1,0 +1,501 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`CartScreen with two headphones 1`] = `
+<RCTScrollView
+  contentContainerStyle={
+    {
+      "alignSelf": "center",
+      "gap": 16,
+      "maxWidth": 760,
+      "padding": 16,
+      "paddingBottom": 48,
+      "width": "100%",
+    }
+  }
+  keyboardShouldPersistTaps="handled"
+>
+  <View>
+    <View
+      style={
+        {
+          "backgroundColor": "#FFFFFF",
+          "borderRadius": 20,
+          "gap": 12,
+          "padding": 16,
+        }
+      }
+    >
+      <View
+        style={
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "gap": 8,
+            "justifyContent": "space-between",
+          }
+        }
+      >
+        <View
+          style={
+            {
+              "width": 80,
+            }
+          }
+        >
+          <View
+            style={
+              {
+                "alignItems": "center",
+                "backgroundColor": "#E7ECFA",
+                "borderRadius": 14,
+                "height": 74,
+                "justifyContent": "center",
+                "overflow": "hidden",
+              }
+            }
+          >
+            <ViewManagerAdapter_ExpoImage
+              accessibilityLabel="Wireless Headphones image"
+              bottom={0}
+              cachePolicy="memory-disk"
+              containerViewRef={"[React.ref]"}
+              contentFit="cover"
+              contentPosition={
+                {
+                  "left": "50%",
+                  "top": "50%",
+                }
+              }
+              left={0}
+              nativeViewRef={"[React.ref]"}
+              onError={[Function]}
+              onLoad={[Function]}
+              onLoadStart={[Function]}
+              onProgress={[Function]}
+              placeholder={[]}
+              position="absolute"
+              recyclingKey="https://picsum.photos/id/1010/300/200"
+              right={0}
+              source={
+                [
+                  {
+                    "uri": "https://picsum.photos/id/1010/300/200",
+                  },
+                ]
+              }
+              style={
+                {
+                  "bottom": 0,
+                  "left": 0,
+                  "position": "absolute",
+                  "right": 0,
+                  "top": 0,
+                }
+              }
+              top={0}
+              transition={null}
+            />
+          </View>
+        </View>
+        <View
+          style={
+            {
+              "flex": 1,
+            }
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#14213D",
+                "fontSize": 16,
+                "fontWeight": "700",
+              }
+            }
+          >
+            Wireless Headphones
+          </Text>
+          <Text
+            style={
+              {
+                "color": "#535F73",
+                "fontSize": 14,
+                "lineHeight": 21,
+              }
+            }
+          >
+            $59.99
+             each
+          </Text>
+        </View>
+        <Text
+          style={
+            {
+              "color": "#1458D6",
+              "fontSize": 19,
+              "fontWeight": "700",
+            }
+          }
+        >
+          $119.98
+        </Text>
+      </View>
+      <View
+        style={
+          [
+            {
+              "alignItems": "center",
+              "flexDirection": "row",
+              "gap": 8,
+              "justifyContent": "space-between",
+            },
+            {
+              "flexWrap": "wrap",
+            },
+          ]
+        }
+      >
+        <View
+          accessibilityLabel="Decrease Wireless Headphones"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": false,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onBlur={[Function]}
+          onClick={[Function]}
+          onFocus={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            [
+              {
+                "alignItems": "center",
+                "backgroundColor": "#1458D6",
+                "borderRadius": 14,
+                "justifyContent": "center",
+                "minHeight": 44,
+                "minWidth": 44,
+                "padding": 12,
+              },
+              {
+                "backgroundColor": "#EDF2FF",
+              },
+              {
+                "opacity": 1,
+              },
+            ]
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#14213D",
+                "fontSize": 16,
+                "fontWeight": "700",
+              }
+            }
+          >
+            −
+          </Text>
+        </View>
+        <Text
+          style={
+            {
+              "color": "#14213D",
+              "fontSize": 16,
+              "fontWeight": "700",
+            }
+          }
+        >
+          2
+        </Text>
+        <View
+          accessibilityLabel="Increase Wireless Headphones"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": false,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onBlur={[Function]}
+          onClick={[Function]}
+          onFocus={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            [
+              {
+                "alignItems": "center",
+                "backgroundColor": "#1458D6",
+                "borderRadius": 14,
+                "justifyContent": "center",
+                "minHeight": 44,
+                "minWidth": 44,
+                "padding": 12,
+              },
+              {
+                "backgroundColor": "#EDF2FF",
+              },
+              {
+                "opacity": 1,
+              },
+            ]
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#14213D",
+                "fontSize": 16,
+                "fontWeight": "700",
+              }
+            }
+          >
+            +
+          </Text>
+        </View>
+        <View
+          accessibilityLabel="Remove Wireless Headphones"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": false,
+              "expanded": undefined,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onBlur={[Function]}
+          onClick={[Function]}
+          onFocus={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            [
+              {
+                "alignItems": "center",
+                "backgroundColor": "#1458D6",
+                "borderRadius": 14,
+                "justifyContent": "center",
+                "minHeight": 44,
+                "minWidth": 44,
+                "padding": 12,
+              },
+              {
+                "backgroundColor": "#EDF2FF",
+              },
+              {
+                "opacity": 1,
+              },
+            ]
+          }
+        >
+          <Text
+            style={
+              {
+                "color": "#AE233E",
+                "fontWeight": "600",
+              }
+            }
+          >
+            Remove
+          </Text>
+        </View>
+      </View>
+    </View>
+    <View
+      style={
+        {
+          "backgroundColor": "#FFFFFF",
+          "borderRadius": 20,
+          "gap": 12,
+          "padding": 16,
+        }
+      }
+    >
+      <View
+        style={
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "gap": 8,
+            "justifyContent": "space-between",
+          }
+        }
+      >
+        <Text
+          style={
+            {
+              "color": "#535F73",
+              "fontSize": 14,
+              "lineHeight": 21,
+            }
+          }
+        >
+          Subtotal
+        </Text>
+        <Text>
+          $119.98
+        </Text>
+      </View>
+      <View
+        style={
+          {
+            "alignItems": "center",
+            "flexDirection": "row",
+            "gap": 8,
+            "justifyContent": "space-between",
+          }
+        }
+      >
+        <Text
+          style={
+            {
+              "color": "#14213D",
+              "fontSize": 16,
+              "fontWeight": "700",
+            }
+          }
+        >
+          Grand total
+        </Text>
+        <Text
+          style={
+            {
+              "color": "#1458D6",
+              "fontSize": 19,
+              "fontWeight": "700",
+            }
+          }
+        >
+          $119.98
+        </Text>
+      </View>
+      <View
+        accessibilityLabel="Checkout"
+        accessibilityRole="button"
+        accessibilityState={
+          {
+            "busy": undefined,
+            "checked": undefined,
+            "disabled": false,
+            "expanded": undefined,
+            "selected": undefined,
+          }
+        }
+        accessibilityValue={
+          {
+            "max": undefined,
+            "min": undefined,
+            "now": undefined,
+            "text": undefined,
+          }
+        }
+        accessible={true}
+        collapsable={false}
+        focusable={true}
+        onBlur={[Function]}
+        onClick={[Function]}
+        onFocus={[Function]}
+        onResponderGrant={[Function]}
+        onResponderMove={[Function]}
+        onResponderRelease={[Function]}
+        onResponderTerminate={[Function]}
+        onResponderTerminationRequest={[Function]}
+        onStartShouldSetResponder={[Function]}
+        style={
+          [
+            {
+              "alignItems": "center",
+              "backgroundColor": "#1458D6",
+              "borderRadius": 14,
+              "justifyContent": "center",
+              "minHeight": 44,
+              "minWidth": 44,
+              "padding": 12,
+            },
+            false,
+            {
+              "opacity": 1,
+            },
+          ]
+        }
+      >
+        <Text
+          style={
+            [
+              {
+                "color": "#14213D",
+                "fontSize": 16,
+                "fontWeight": "700",
+              },
+              {
+                "color": "white",
+                "textAlign": "center",
+              },
+            ]
+          }
+        >
+          Checkout
+        </Text>
+      </View>
+    </View>
+  </View>
+</RCTScrollView>
+`;
