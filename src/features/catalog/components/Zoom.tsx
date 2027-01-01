@@ -160,7 +160,7 @@ export default function Zoom({ url, name }: { url: string; name: string }) {
                   }}
                 >
                   <Animated.View style={[{ flex: 1 }, style]}>
-                    <Photo url={url} name={name} height="100%" detail />
+                    <Photo url={url} name={name} height="100%" contentFit="contain" detail />
                   </Animated.View>
                 </View>
               </GestureDetector>

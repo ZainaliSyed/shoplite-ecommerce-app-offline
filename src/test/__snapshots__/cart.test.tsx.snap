@@ -105,7 +105,7 @@ exports[`CartScreen with two headphones 1`] = `
                     bottom={0}
                     cachePolicy="memory-disk"
                     containerViewRef={"[React.ref]"}
-                    contentFit="contain"
+                    contentFit="cover"
                     contentPosition={
                       {
                         "left": "50%",

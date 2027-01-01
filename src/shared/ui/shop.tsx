@@ -49,13 +49,21 @@ type PhotoProps = {
   url: string;
   name: string;
   height?: number | '100%';
+  contentFit?: 'cover' | 'contain';
   detail?: boolean;
   onReady?: () => void;
 };
 export function Photo(props: PhotoProps) {
   return <RemotePhoto key={props.url} {...props} />;
 }
-function RemotePhoto({ url, name, height = 180, detail = false, onReady }: PhotoProps) {
+function RemotePhoto({
+  url,
+  name,
+  height = 180,
+  contentFit = 'cover',
+  detail = false,
+  onReady,
+}: PhotoProps) {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>(
     /^https?:\/\//i.test(url) ? 'loading' : 'failed',
   );
@@ -88,7 +96,7 @@ function RemotePhoto({ url, name, height = 180, detail = false, onReady }: Photo
             style={StyleSheet.absoluteFill}
             recyclingKey={url}
             cachePolicy="memory-disk"
-            contentFit="contain"
+            contentFit={contentFit}
             onLoad={() => {
               setState('ready');
               onReady?.();
