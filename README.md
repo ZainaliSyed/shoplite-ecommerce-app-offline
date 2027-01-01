@@ -2,7 +2,7 @@
 
 A React Native and Expo shopping demo for iOS, Android and web. Browse a local catalog, search by name, filter by category, save products, adjust a cart and simulate checkout. No account, credentials or payment provider are required.
 
-Earlier UI captures show the previous artwork. Current screens use the supplied Picsum URLs.
+The screenshots below show the production web build using the supplied Picsum URLs at 410 and 1100 CSS pixels.
 
 [Products](docs/screenshots/products.png) · [Tablet web](docs/screenshots/web.png) · [Detail](docs/screenshots/detail.png) · [Image zoom](docs/screenshots/zoom.png) · [Favourites](docs/screenshots/favourites.png) · [Cart](docs/screenshots/cart.png) · [Review](docs/screenshots/review.png) · [Confirmation](docs/screenshots/confirmation.png)
 
@@ -41,14 +41,14 @@ Run npm run test:web with Node 22.17+ and Chrome installed for the production of
 
 ## Deep links
 
-Open /product/1 directly on the web server and reload. Configure single-page hosting to fall back to index.html. Test cold and warm native launches after installing a native build.
+Open /product/1 directly on the web server and reload. Configure single-page hosting to fall back to index.html. The installed release checks opened [Bluetooth Speaker on iOS](docs/screenshots/ios-link.png) and [Smartwatch Pro on Android](docs/screenshots/android-link.png). Repeat the following commands with the app stopped and again while it is running.
 
 ```sh
-xcrun simctl openurl booted "myshoplite://product/1"
-adb shell am start -a android.intent.action.VIEW -d "myshoplite://product/1"
+xcrun simctl openurl booted "myshoplite://product/5"
+adb shell am start -a android.intent.action.VIEW -d "myshoplite://product/2"
 ```
 
-For Expo Go use the Metro URL with /--/product/2 appended, for example exp://127.0.0.1:8081/--/product/2 on an iOS simulator. [iOS product link](docs/screenshots/ios-link.png) · [Android catalog](docs/screenshots/android.png)
+For Expo Go use the Metro URL with /--/product/2 appended, for example exp://127.0.0.1:8081/--/product/2 on an iOS simulator. [Android catalog](docs/screenshots/android.png)
 
 ## Technical decisions
 
@@ -58,6 +58,14 @@ For Expo Go use the Metro URL with /--/product/2 appended, for example exp://127
 - The app tries the supplied Mocki endpoint in the background. If it fails, use the last valid cached response or the bundled sample. New remote-only images may be unavailable offline. A valid empty response represents an empty catalog. Failed manual refreshes briefly report the failure while keeping the list usable. Refreshes share one request and retry transient errors with bounded jitter.
 - AsyncStorage keys use the shoplite.v1 prefix with cart, favourites, history and catalog suffixes. Reads recover independently. Listener middleware serializes and coalesces user changes. Storage errors offer retry. Abrupt termination can interrupt pending saves.
 - React Hook Form and Zod validate addresses. The checkout provider keeps personal data in memory only. A reducer guards payment transitions and ignores stale results. The lock is session-local. A production payment system would need server-side inventory checks and idempotency.
+
+### Security and privacy
+
+The app validates remote catalog data and stored snapshots before use. AsyncStorage holds catalog data, product IDs and quantities in unencrypted local storage. The address stays in memory for the mock checkout. Use fictional details. The app contacts Mocki for the catalog and Picsum for sample images.
+
+### Testing strategy
+
+Jest exercises store actions, recovery from storage failures and catalog normalization. React Native Testing Library renders routes with isolated stores to check navigation, product cards, the cart snapshot and checkout. Chrome tests use controlled responses to reproduce offline reloads and keyboard interactions. Installed native builds exercise custom links and persistence through process termination.
 
 ## Performance & Optimization
 

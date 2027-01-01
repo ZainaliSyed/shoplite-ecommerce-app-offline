@@ -18,8 +18,8 @@ The 145 cases in ACCEPTANCE.md are a specification. A row below describes eviden
 ## Automated results
 
 - npm run check passed with 5 suites, 41 tests and 1 snapshot. The strict configuration covers source, mocks and tests.
-- Expo production exports completed for Android, iOS and web. Native screenshots use Expo Go. No signed standalone build was verified.
-- Screenshots show actual app renders. Existing screenshots predate the switch to sample URLs.
+- Expo production exports completed for Android, iOS and web. The latest native screenshots use locally installed simulator and emulator release builds.
+- Screenshots show actual app renders. The submission screenshots use sample URLs.
 
 ## UI refinement verification
 
@@ -37,7 +37,11 @@ TC-136–139 passed in Jest. TC-140–145 passed in Chrome against the productio
 
 In Expo Go, the iPhone 16 Pro simulator exposed product descriptions and favourite state in the accessibility tree. The Android emulator showed TalkBack focus on the category controls at 1.65× font scale. Spoken feedback and full VoiceOver and TalkBack checkout remain unverified.
 
-## Installed release checks before the image source change
+## Submission checks with sample URLs
+
+The current release builds opened Bluetooth Speaker via myshoplite://product/5, accepted a favourite and cart addition, switched to Smartwatch Pro via myshoplite://product/2 and restored the saved product and quantity after process termination. These checks used an iPhone 16 Pro simulator and a Pixel 8 Pro emulator. Chrome restored favourites after reload. The production web journey included checkout and the 410 and 1100 pixel layouts. Native checks covered selected flows.
+
+## Earlier installed release checks before the image source change
 
 - iPhone 16 Pro simulator and Pixel 8 Pro emulator opened myshoplite://product/1 from cold start and myshoplite://product/2 while running. Both restored the saved favourite and one cart item after termination.
 - iOS passed zoom, reset and chevron dismissal. At accessibility-medium text size, entering a name in the address input displayed its value separately from the label.
