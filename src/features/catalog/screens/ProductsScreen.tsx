@@ -2,7 +2,8 @@ import { Link } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { IconButton } from '@/shared/ui/Controls';
-import { useMemo, useState } from 'react';
+import { useAnnounce } from '@/shared/ui/Announcements';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { FlatList, ScrollView, Pressable, View, Text, TextInput } from 'react-native';
 import Animated, { FadeInDown, LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import { products } from '../model/catalog';
@@ -35,7 +36,27 @@ export default function ProductsScreen() {
   const [bounds, setBounds] = useState<Record<string, { x: number; width: number }>>({});
   const reduced = useReducedMotion();
   const visible = recent.filter((id) => entities[id]);
-  const refresh = () => void shop.refresh();
+  const announce = useAnnounce();
+  const [notice, setNotice] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  async function refresh() {
+    if (shop.getState().status.busy) return;
+    clearTimeout(timer.current);
+    setNotice('');
+    await shop.refresh();
+    const { offline, stale } = shop.getState().status;
+    if (offline || stale) {
+      const message =
+        'Unable to refresh. ' +
+        (shop.getState().catalog.ids.length
+          ? 'Showing saved products.'
+          : 'Please try again later.');
+      setNotice(message);
+      announce(message);
+      timer.current = setTimeout(() => setNotice(''), 4500);
+    }
+  }
   function reset() {
     setQuery('');
     setSelected('All');
@@ -55,6 +76,7 @@ export default function ProductsScreen() {
               <Text style={s.sub}>
                 {time ? 'Last updated ' + new Date(time).toLocaleString() : 'Demo inventory'}
               </Text>
+              {!!notice && <Text style={s.sub}>{notice}</Text>}
             </View>
             <View style={[s.row, s.input, { padding: 5, paddingLeft: 14 }]}>
               <Ionicons

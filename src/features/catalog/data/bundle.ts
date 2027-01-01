@@ -34,6 +34,7 @@ const raw = common.partial({ category: true, imageUrl: true, stock: true }).exte
   image: z.string().optional(),
   price: z.number().nonnegative().max(1e8),
 });
+const originals = new Map(sample.map((item) => [item.id, item]));
 export function normalize(input: unknown, bundled = false): Product[] {
   const seen = new Set<string>();
   return z
@@ -42,7 +43,10 @@ export function normalize(input: unknown, bundled = false): Product[] {
     .map(({ id, name, description, image, imageUrl, category, price, stock }) => {
       if (seen.has(id)) throw Error('Duplicate product');
       seen.add(id);
-      const group = bundled
+      const original = originals.get(id);
+      const demoItem =
+        bundled || (original?.name === name && original.image === (imageUrl ?? image));
+      const group = demoItem
         ? Object.keys(demo).find((k) => demo[k]?.split(' ').includes(id))
         : undefined;
       return {
@@ -51,7 +55,14 @@ export function normalize(input: unknown, bundled = false): Product[] {
         description,
         imageUrl: imageUrl ?? image ?? '',
         category: category ?? group ?? 'Other',
-        stock: stock ?? (bundled ? (id === '3' ? 0 : id === '4' ? 2 : 12) : null),
+        stock:
+          stock === undefined && demoItem
+            ? id === '3'
+              ? 0
+              : id === '4'
+                ? 2
+                : 12
+            : (stock ?? null),
         priceCents: Math.round(price * 100),
       };
     });

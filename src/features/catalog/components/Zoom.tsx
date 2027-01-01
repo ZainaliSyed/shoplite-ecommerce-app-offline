@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { productImage } from '@/features/catalog/data/productImages';
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   findNodeHandle,
@@ -13,8 +13,9 @@ import {
 import { GestureDetector, Gesture, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, clamp } from 'react-native-reanimated';
 import { Image } from 'expo-image';
-import { Button, s } from '@/shared/ui/shop';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { IconButton } from '@/shared/ui/Controls';
+import { s } from '@/shared/ui/shop';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 export default function Zoom({ url, name }: { url: string; name: string }) {
   const trigger = useRef<View>(null);
   function restoreFocus() {
@@ -55,12 +56,33 @@ export default function Zoom({ url, name }: { url: string; name: string }) {
       ],
     };
   });
-  function change(n: number) {
-    scale.value = clamp(n, 1, 4);
-    x.value = 0;
-    y.value = 0;
+  const change = useCallback(
+    (n: number) => {
+      scale.value = clamp(n, 1, 4);
+      x.value = 0;
+      y.value = 0;
+    },
+    [scale, x, y],
+  );
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    function onHistory(event: PopStateEvent) {
+      setOpen(event.state?.shopliteZoom === url);
+      change(1);
+    }
+    window.addEventListener('popstate', onHistory);
+    return () => window.removeEventListener('popstate', onHistory);
+  }, [url, change]);
+  function show() {
+    if (Platform.OS === 'web')
+      window.history.pushState({ ...window.history.state, shopliteZoom: url }, '');
+    setOpen(true);
   }
   function close() {
+    if (Platform.OS === 'web' && window.history.state?.shopliteZoom === url) {
+      window.history.back();
+      return;
+    }
     setOpen(false);
     if (Platform.OS === 'android') requestAnimationFrame(restoreFocus);
     change(1);
@@ -72,7 +94,7 @@ export default function Zoom({ url, name }: { url: string; name: string }) {
         ref={trigger}
         accessibilityRole="button"
         accessibilityLabel="Zoom image"
-        onPress={() => setOpen(true)}
+        onPress={show}
       >
         <Image
           source={source}
@@ -98,52 +120,77 @@ export default function Zoom({ url, name }: { url: string; name: string }) {
         onRequestClose={close}
       >
         <GestureHandlerRootView style={{ flex: 1 }}>
-          <SafeAreaView
-            accessibilityViewIsModal
-            onAccessibilityEscape={close}
-            style={{ flex: 1, padding: 12, gap: 14 }}
-          >
-            <Button label="Close" onPress={close} />
-            <GestureDetector
-              gesture={Gesture.Simultaneous(
-                pinch,
-                pan,
-                Gesture.Tap()
-                  .numberOfTaps(2)
-                  .onEnd(() => {
-                    scale.value = scale.value > 1 ? 1 : 2.5;
-                    x.value = 0;
-                    y.value = 0;
-                  }),
-              )}
+          <SafeAreaProvider>
+            <SafeAreaView
+              accessibilityViewIsModal
+              onAccessibilityEscape={close}
+              style={{ flex: 1, padding: 12, gap: 12, backgroundColor: 'white' }}
             >
+              <View style={s.row}>
+                <IconButton icon="chevron-back" label="Back to product details" onPress={close} />
+                <Text
+                  accessibilityRole="header"
+                  numberOfLines={2}
+                  style={[s.bold, { flex: 1, textAlign: 'center', marginHorizontal: 8 }]}
+                >
+                  {name}
+                </Text>
+                <View style={{ width: 44 }} />
+              </View>
+              <GestureDetector
+                gesture={Gesture.Simultaneous(
+                  pinch,
+                  pan,
+                  Gesture.Tap()
+                    .numberOfTaps(2)
+                    .onEnd(() => {
+                      scale.value = scale.value > 1 ? 1 : 2.5;
+                      x.value = 0;
+                      y.value = 0;
+                    }),
+                )}
+              >
+                <View
+                  style={{
+                    flex: 1,
+                    overflow: 'hidden',
+                    borderRadius: 20,
+                    backgroundColor: '#F3F5F9',
+                  }}
+                  onLayout={(e) => {
+                    w.value = e.nativeEvent.layout.width;
+                    h.value = e.nativeEvent.layout.height;
+                  }}
+                >
+                  <Animated.View style={[{ flex: 1 }, style]}>
+                    <Image
+                      source={source}
+                      contentFit="contain"
+                      style={{ flex: 1 }}
+                      accessibilityLabel={name}
+                    />
+                  </Animated.View>
+                </View>
+              </GestureDetector>
               <View
-                style={{ flex: 1, overflow: 'hidden' }}
-                onLayout={(e) => {
-                  w.value = e.nativeEvent.layout.width;
-                  h.value = e.nativeEvent.layout.height;
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  gap: 16,
+                  paddingVertical: 8,
                 }}
               >
-                <Animated.View style={[{ flex: 1 }, style]}>
-                  <Image
-                    source={source}
-                    contentFit="contain"
-                    style={{ flex: 1 }}
-                    accessibilityLabel={name}
+                {[-1, 0, 1].map((n) => (
+                  <IconButton
+                    icon={n === 0 ? 'refresh-outline' : n === 1 ? 'add' : 'remove'}
+                    key={n}
+                    label={n === 0 ? 'Reset' : n === 1 ? 'Zoom in' : 'Zoom out'}
+                    onPress={() => change(n === 0 ? 1 : scale.value + n)}
                   />
-                </Animated.View>
+                ))}
               </View>
-            </GestureDetector>
-            <View style={[s.row, { flexWrap: 'wrap' }]}>
-              {[-1, 0, 1].map((n) => (
-                <Button
-                  key={n}
-                  label={n === 0 ? 'Reset' : n === 1 ? 'Zoom in' : 'Zoom out'}
-                  onPress={() => change(n === 0 ? 1 : scale.value + n)}
-                />
-              ))}
-            </View>
-          </SafeAreaView>
+            </SafeAreaView>
+          </SafeAreaProvider>
         </GestureHandlerRootView>
       </Modal>
     </>

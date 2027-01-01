@@ -178,3 +178,12 @@ test('TC-139 quick add announces quantity and updates the cart name', async () =
     announce.mockRestore();
   }
 });
+
+test('manual refresh failure keeps the catalog and reports the failure', async () => {
+  openRoute('/');
+  await screen.findByLabelText('Quick add Wireless Headphones');
+  expect(screen.queryByText(/Unable to refresh/)).toBeNull();
+  fireEvent(screen.getByLabelText('Quick add Wireless Headphones'), 'refresh');
+  expect(await screen.findByText(/Unable to refresh/)).toBeTruthy();
+  expect(screen.getByText('40 products')).toBeTruthy();
+});

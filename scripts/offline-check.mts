@@ -67,7 +67,7 @@ try {
   await click('Zoom image');
   await click('Zoom in');
   await click('Reset');
-  await click('Close');
+  await click('Back to product details');
   done(130);
   await click('Add Wireless Headphones to favourites');
   await click('Add to cart');

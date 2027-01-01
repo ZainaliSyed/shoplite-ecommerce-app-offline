@@ -144,3 +144,20 @@ test('address validation and checkout reject stale and duplicate responses', () 
   const success = transition(pending, { type: 'result', attempt: 'A', ok: true });
   expect(transition(success, { type: 'result', attempt: 'A', ok: true })).toBe(success);
 });
+
+test('only matching sample items inherit missing demo metadata', () => {
+  const item = {
+    id: 1,
+    name: 'Wireless Headphones',
+    price: 59.99,
+    description: 'Updated',
+    image: readBundle()[0]?.imageUrl,
+  };
+  expect(normalize([item])[0]).toMatchObject({ category: 'Audio', stock: 12 });
+  expect(normalize([{ ...item, stock: 0, category: 'New' }])[0]).toMatchObject({
+    stock: 0,
+    category: 'New',
+  });
+  expect(normalize([{ ...item, stock: null }])[0]?.stock).toBeNull();
+  expect(normalize([{ ...item, image: 'different' }])[0]?.stock).toBeNull();
+});

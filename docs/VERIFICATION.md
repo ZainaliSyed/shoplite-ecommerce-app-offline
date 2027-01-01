@@ -11,19 +11,19 @@ The 145 cases in ACCEPTANCE.md are a specification. A row below describes eviden
 | TC-44–54 | Persisted favourites and history eviction in business.test.ts. Chrome saved product and recent list | Device restart and all cross-screen transitions |
 | TC-55–68 | Chrome address, review, simulated decline, retry and confirmation. Reducer transitions and save failure after approval in Jest | Device back gestures and international keyboard behavior |
 | TC-69–80 | Adapter, stale cache, recovery, cancellation and write queue in business.test.ts. Live refresh failed and the bundle remained usable. | Actual reconnection and process death during hydration |
-| TC-81–88 | Tab and route guards in navigation.test.tsx. Chrome direct URL and iOS Expo Go link | Installed custom scheme on both platforms, cold and warm |
+| TC-81–88 | Tab and route guards in navigation.test.tsx. Chrome direct URL and iOS Expo Go link | Physical device link checks |
 | TC-89–100 | Width boundary in Chrome, reviewed CartScreen snapshot and detail-to-badge integration in Jest | Full spoken traversal, system motion changes, large text on every screen, rotation and native list profiling |
 | TC-101–115 | Request sharing, stale cancellation, normalized IDs, selectors, persistence, retry and payment tests. Initial web baseline below. | Timer boundaries, image reuse traces, independent render counts, lifecycle stress and full performance protocol |
 
 ## Automated results
 
-- npm run check passed with 5 suites, 39 tests and 1 snapshot. The strict configuration covers source, mocks and tests.
+- npm run check passed with 5 suites, 41 tests and 1 snapshot. The strict configuration covers source, mocks and tests.
 - Expo production exports completed for Android, iOS and web. Native screenshots use Expo Go. No signed standalone build was verified.
 - Screenshots show actual app renders. The catalog contact sheet shows all forty bundled WebP assets.
 
 ## UI refinement verification
 
-TC-116–127 are Jest cases in photos.test.tsx and navigation.test.tsx. TC-128–135 passed in headless Chrome against the production web export. The test decodes every cached image and reloads a direct product URL and cart while offline. The updated Android and iOS export manifests each contain 40 WebP assets. An installed standalone native cold launch in airplane mode remains unverified.
+TC-116–127 are Jest cases in photos.test.tsx and navigation.test.tsx. TC-128–135 passed in headless Chrome against the production web export. The test decodes every cached image and reloads a direct product URL and cart while offline. The updated Android and iOS export manifests each contain 40 WebP assets. Android release cold launch in airplane mode passed. iOS airplane mode remains unverified.
 
 Android Expo Go showed the refined grid. Quick add, cart navigation and swipe removal produced the Undo snackbar. The iOS simulator showed the headphone image and a chevron-only back control. Chrome also completed review, simulated decline, retry and confirmation. Physical pinch behavior and screen reader traversal still require manual checks.
 
@@ -35,6 +35,12 @@ The production web export was served to isolated headless Chrome with intercepte
 
 TC-136–139 passed in Jest. TC-140–145 passed in Chrome against the production export with reduced motion requested and a simulated HTTP 404. The keyboard path uses Tab and Enter for shopping, Escape for zoom dismissal and typed input for checkout.
 
-In Expo Go, the iPhone 16 Pro simulator exposed product descriptions and favourite state in the accessibility tree. The Android emulator showed TalkBack focus on the category controls at 1.65× font scale. Spoken feedback and full VoiceOver and TalkBack checkout remain unverified. The final large-text address and native zoom dismissal adjustments passed type checking and production export. Their native interactions need another device pass.
+In Expo Go, the iPhone 16 Pro simulator exposed product descriptions and favourite state in the accessibility tree. The Android emulator showed TalkBack focus on the category controls at 1.65× font scale. Spoken feedback and full VoiceOver and TalkBack checkout remain unverified.
 
-The supplied Mocki URL returned HTTP 404 during review. The local sample matched the supplied file. A failed refresh sets the stale flag but the list only shows Demo inventory or a timestamp. A remote response without stock disables purchasing. Test installed builds for cold and warm custom links, persistence across termination, pull-to-refresh, pinch gestures and offline cold start before claiming complete platform coverage.
+## Installed release checks
+
+- iPhone 16 Pro simulator and Pixel 8 Pro emulator opened myshoplite://product/1 from cold start and myshoplite://product/2 while running. Both restored the saved favourite and one cart item after termination.
+- iOS passed zoom, reset and chevron dismissal. At accessibility-medium text size, entering a name in the address input displayed its value separately from the label.
+- Android passed offline launch and restart in airplane mode with Wi-Fi disabled. Zoom, horizontal swipe and system Back returned to details. Pull-to-refresh displayed temporary feedback while keeping all 40 products, then cleared the message.
+- Chrome passed button dismissal, Escape, browser Back, offline images and keyboard checkout. Jest covers manual refresh failure and matching sample metadata including explicit null and zero stock.
+- Remaining manual checks include spoken VoiceOver and TalkBack checkout, two-finger pinch behavior, native screen reader focus after closing zoom, and iOS offline cold launch.

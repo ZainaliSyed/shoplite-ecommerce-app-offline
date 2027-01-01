@@ -33,11 +33,16 @@ export async function verifyAccessibility(page: Page, origin: string) {
   await activate(card);
   await page.waitForURL('**/product/1');
   await activate(named('Zoom image'));
-  await named('Close').waitFor();
+  await named('Back to product details').waitFor();
   await key('Escape');
   await page.waitForFunction(
     () => document.activeElement?.getAttribute('aria-label') === 'Zoom image',
   );
+  await activate(named('Zoom image'));
+  await named('Back to product details').waitFor();
+  await page.goBack();
+  await named('Back to product details').waitFor({ state: 'hidden' });
+  assert.equal(new URL(page.url()).pathname, '/product/1');
   await activate(named('Add Wireless Headphones to favourites'));
   assert.equal(
     await named('Remove Wireless Headphones from favourites').getAttribute('aria-pressed'),

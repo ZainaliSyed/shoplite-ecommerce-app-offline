@@ -2,7 +2,7 @@
 
 A React Native and Expo shopping demo for iOS, Android and web. Browse a local catalog, search by name, filter by category, save products, adjust a cart and simulate checkout. No account, credentials or payment provider are required.
 
-[Products](docs/screenshots/products.png) · [Tablet web](docs/screenshots/web.png) · [Detail](docs/screenshots/detail.png) · [Favourites](docs/screenshots/favourites.png) · [Cart](docs/screenshots/cart.png) · [Review](docs/screenshots/review.png) · [Confirmation](docs/screenshots/confirmation.png)
+[Products](docs/screenshots/products.png) · [Tablet web](docs/screenshots/web.png) · [Detail](docs/screenshots/detail.png) · [Image zoom](docs/screenshots/zoom.png) · [Favourites](docs/screenshots/favourites.png) · [Cart](docs/screenshots/cart.png) · [Review](docs/screenshots/review.png) · [Confirmation](docs/screenshots/confirmation.png)
 
 ## Run locally
 
@@ -52,8 +52,8 @@ For Expo Go use the Metro URL with /--/product/2 appended, for example exp://127
 
 - Expo Router owns the root stack, tab bar and checkout stack. React Native StyleSheet and navigation theme tokens provide shared presentation. The grid changes column count at 768 logical pixels.
 - Redux Toolkit keeps product entities, quantities, favourites, history and sync status in one store per application root. The injected catalog source and storage port allow tests without network access. Selectors calculate totals in integer cents and exclude invalid lines. Checkout is blocked until all lines are valid.
-- Zod validates catalog inputs and persisted snapshots. The sample has 40 string IDs, remote Picsum images and no inventory or category metadata. Bundled WebPs replace the placeholder URLs at display time. Bundled categories and stock are demo data. Item 3 is unavailable, item 4 has two units and all other bundled items have twelve. Prices assume USD. Unknown API stock disables purchase.
-- The app tries the supplied Mocki endpoint in the background. If it fails, use the last valid cached response or the bundled sample. New remote-only images may be unavailable offline. A valid empty response represents an empty catalog. Refreshes share one request and retry transient errors with bounded jitter.
+- Zod validates catalog inputs and persisted snapshots. The sample has 40 string IDs, remote Picsum images and no inventory or category metadata. Bundled WebPs replace the placeholder URLs at display time. Bundled categories and stock are demo data. Item 3 is unavailable, item 4 has two units and all other bundled items have twelve. Prices assume USD. Remote records matching a sample ID, name and image URL inherit missing demo category and inventory. Explicit stock values take precedence. Unknown stock disables purchase.
+- The app tries the supplied Mocki endpoint in the background. If it fails, use the last valid cached response or the bundled sample. New remote-only images may be unavailable offline. A valid empty response represents an empty catalog. Failed manual refreshes briefly report the failure while keeping the list usable. Refreshes share one request and retry transient errors with bounded jitter.
 - AsyncStorage keys use the shoplite.v1 prefix with cart, favourites, history and catalog suffixes. Reads recover independently. Listener middleware serializes and coalesces user changes. Storage errors offer retry. Abrupt termination can interrupt pending saves.
 - React Hook Form and Zod validate addresses. The checkout provider keeps personal data in memory only. A reducer guards payment transitions and ignores stale results. The lock is session-local. A production payment system would need server-side inventory checks and idempotency.
 
