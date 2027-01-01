@@ -231,7 +231,10 @@ exports[`CartScreen with two headphones 1`] = `
                 }
               >
                 <Text
+                  accessible={false}
                   allowFontScaling={false}
+                  aria-hidden={true}
+                  importantForAccessibility="no"
                   selectable={false}
                   style={
                     [
@@ -334,7 +337,10 @@ exports[`CartScreen with two headphones 1`] = `
                   }
                 >
                   <Text
+                    accessible={false}
                     allowFontScaling={false}
+                    aria-hidden={true}
+                    importantForAccessibility="no"
                     selectable={false}
                     style={
                       [
@@ -356,7 +362,7 @@ exports[`CartScreen with two headphones 1`] = `
                   </Text>
                 </View>
                 <Text
-                  accessibilityLiveRegion="polite"
+                  accessibilityLabel="Wireless Headphones, quantity 2"
                   style={
                     [
                       {
@@ -418,7 +424,10 @@ exports[`CartScreen with two headphones 1`] = `
                   }
                 >
                   <Text
+                    accessible={false}
                     allowFontScaling={false}
+                    aria-hidden={true}
+                    importantForAccessibility="no"
                     selectable={false}
                     style={
                       [

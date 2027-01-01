@@ -16,7 +16,14 @@ export default function Confirmation() {
         entering={reduced ? undefined : FadeInDown.duration(500)}
         style={[s.box, { alignItems: 'center', paddingVertical: 36 }]}
       >
-        <Ionicons color="#157F3D" size={72} name="checkmark-circle" />
+        <Ionicons
+          aria-hidden
+          accessible={false}
+          importantForAccessibility="no"
+          color="#157F3D"
+          size={72}
+          name="checkmark-circle"
+        />
         <Text style={s.title}>Order confirmed</Text>
         <Text style={s.bold}>
           {state.receipt} · {money(state.total)}

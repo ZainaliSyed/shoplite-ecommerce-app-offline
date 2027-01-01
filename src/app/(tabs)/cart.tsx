@@ -1,3 +1,4 @@
+import { useAnnounce } from '@/shared/ui/Announcements';
 import { router } from 'expo-router';
 import { Text, View, Platform, ScrollView } from 'react-native';
 import { useEffect, useState } from 'react';
@@ -10,6 +11,7 @@ import { Button, s, money, Photo, feedback } from '@/shared/ui/shop';
 import { Dock, Stepper, IconButton } from '@/shared/ui/Controls';
 export default function Cart() {
   const { lines, count, total, valid } = useAppSelector(selectCart);
+  const announce = useAnnounce();
   const dispatch = useAppDispatch(),
     reduced = useReducedMotion();
   const [removed, setRemoved] = useState<{ id: string; qty: number; name: string } | null>(null);
@@ -31,6 +33,7 @@ export default function Cart() {
             function remove() {
               setRemoved({ id, qty, name });
               dispatch(cart.remove(id));
+              announce(name + ' removed from cart. Undo available.');
               feedback();
             }
             const bin = (
@@ -67,7 +70,10 @@ export default function Cart() {
                     limit={p?.stock ?? 0}
                     onChange={(delta) => {
                       if (qty === 1 && delta === -1) remove();
-                      else dispatch(cart.change({ id, delta, limit: p?.stock ?? 0 }));
+                      else {
+                        dispatch(cart.change({ id, delta, limit: p?.stock ?? 0 }));
+                        announce(name + ', quantity ' + (qty + delta));
+                      }
                     }}
                   />
                 </View>
@@ -120,13 +126,12 @@ export default function Cart() {
       )}
       {removed && (
         <View style={[s.row, { padding: 12, backgroundColor: '#14213D' }]}>
-          <Text accessibilityLiveRegion="polite" style={{ color: 'white', flex: 1 }}>
-            {removed.name} removed
-          </Text>
+          <Text style={{ color: 'white', flex: 1 }}>{removed.name} removed</Text>
           <Button
             label="Undo"
             quiet
             onPress={() => {
+              announce(removed.name + ' restored to cart');
               dispatch(cart.undo({ id: removed.id, qty: removed.qty }));
               setRemoved(null);
             }}

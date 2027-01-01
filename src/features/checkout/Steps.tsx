@@ -28,7 +28,18 @@ export function Steps({ step }: { step: 1 | 2 | 3 }) {
                 },
               ]}
             >
-              {done ? <Ionicons name="checkmark-circle" size={15} /> : i + 1} {title}
+              {done ? (
+                <Ionicons
+                  aria-hidden
+                  accessible={false}
+                  importantForAccessibility="no"
+                  name="checkmark-circle"
+                  size={15}
+                />
+              ) : (
+                i + 1
+              )}{' '}
+              {title}
             </Text>
           </View>
         );

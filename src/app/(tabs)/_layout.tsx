@@ -30,10 +30,20 @@ export default function TabLayout() {
             title,
 
             headerShown: name !== 'index',
-            tabBarAccessibilityLabel: title,
+            tabBarAccessibilityLabel:
+              name === 'cart' && count
+                ? 'Cart, ' + count + (count === 1 ? ' item' : ' items')
+                : title,
             tabBarIcon: ({ color, size }) => (
-              <View>
-                <Ionicons name={icon} color={color} size={size} />
+              <View aria-hidden importantForAccessibility="no-hide-descendants">
+                <Ionicons
+                  aria-hidden
+                  accessible={false}
+                  importantForAccessibility="no"
+                  name={icon}
+                  color={color}
+                  size={size}
+                />
                 {name === 'cart' && count > 0 && (
                   <Animated.View
                     key={count}

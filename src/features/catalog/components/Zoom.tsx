@@ -1,13 +1,27 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { productImage } from '@/features/catalog/data/productImages';
-import { useState } from 'react';
-import { View, Modal, Pressable, Text } from 'react-native';
+import { useRef, useState } from 'react';
+import {
+  AccessibilityInfo,
+  findNodeHandle,
+  Platform,
+  View,
+  Modal,
+  Pressable,
+  Text,
+} from 'react-native';
 import { GestureDetector, Gesture, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, clamp } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { Button, s } from '@/shared/ui/shop';
 import { SafeAreaView } from 'react-native-safe-area-context';
 export default function Zoom({ url, name }: { url: string; name: string }) {
+  const trigger = useRef<View>(null);
+  function restoreFocus() {
+    if (Platform.OS === 'web' || !trigger.current) return;
+    const tag = findNodeHandle(trigger.current);
+    if (tag != null) AccessibilityInfo.setAccessibilityFocus(tag);
+  }
   const source = productImage(url, name);
   const [open, setOpen] = useState(false),
     [failed, setFailed] = useState(false);
@@ -48,12 +62,14 @@ export default function Zoom({ url, name }: { url: string; name: string }) {
   }
   function close() {
     setOpen(false);
+    if (Platform.OS === 'android') requestAnimationFrame(restoreFocus);
     change(1);
   }
   if (failed || source === undefined) return <Text style={s.sub}>📦 Image unavailable</Text>;
   return (
     <>
       <Pressable
+        ref={trigger}
         accessibilityRole="button"
         accessibilityLabel="Zoom image"
         onPress={() => setOpen(true)}
@@ -66,12 +82,27 @@ export default function Zoom({ url, name }: { url: string; name: string }) {
           onError={() => setFailed(true)}
         />
         <Text style={s.sub}>
-          <Ionicons name="expand-outline" size={16} /> Tap to zoom
+          <Ionicons
+            aria-hidden
+            accessible={false}
+            importantForAccessibility="no"
+            name="expand-outline"
+            size={16}
+          />{' '}
+          Tap to zoom
         </Text>
       </Pressable>
-      <Modal visible={open} onRequestClose={close}>
+      <Modal
+        onDismiss={Platform.OS === 'ios' ? restoreFocus : undefined}
+        visible={open}
+        onRequestClose={close}
+      >
         <GestureHandlerRootView style={{ flex: 1 }}>
-          <SafeAreaView style={{ flex: 1, padding: 12, gap: 14 }}>
+          <SafeAreaView
+            accessibilityViewIsModal
+            onAccessibilityEscape={close}
+            style={{ flex: 1, padding: 12, gap: 14 }}
+          >
             <Button label="Close" onPress={close} />
             <GestureDetector
               gesture={Gesture.Simultaneous(

@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { IconButton } from '@/shared/ui/Controls';
@@ -5,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, ScrollView, Pressable, View, Text, TextInput } from 'react-native';
 import Animated, { FadeInDown, LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import { products } from '../model/catalog';
-import { Grid, openProduct } from '../components/Grid';
+import { Grid, productHref } from '../components/Grid';
 import { useAppSelector } from '@/store';
 import { useShop } from '@/store/Bootstrap';
 import { Button, Photo, s } from '@/shared/ui/shop';
@@ -56,7 +57,14 @@ export default function ProductsScreen() {
               </Text>
             </View>
             <View style={[s.row, s.input, { padding: 5, paddingLeft: 14 }]}>
-              <Ionicons name="search" size={20} color={colors.muted} />
+              <Ionicons
+                aria-hidden
+                accessible={false}
+                importantForAccessibility="no"
+                name="search"
+                size={20}
+                color={colors.muted}
+              />
               <TextInput
                 accessibilityLabel="Search products"
                 placeholder="Search products"
@@ -71,6 +79,8 @@ export default function ProductsScreen() {
               )}
             </View>
             <ScrollView
+              accessibilityRole="tablist"
+              accessibilityLabel="Product categories"
               horizontal
               showsHorizontalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
@@ -78,6 +88,7 @@ export default function ProductsScreen() {
               {categories.map((cat) => (
                 <Pressable
                   accessibilityRole="tab"
+                  aria-selected={active === cat}
                   accessibilityState={{ selected: active === cat }}
                   accessibilityLabel={cat}
                   key={cat}
@@ -120,24 +131,26 @@ export default function ProductsScreen() {
                   renderItem={({ item }) => {
                     const p = entities[item];
                     return p ? (
-                      <Pressable
-                        accessibilityRole="link"
-                        accessibilityLabel={'Reopen ' + p.name}
-                        onPress={() => openProduct(item)}
-                        style={{ width: 132, paddingRight: 10 }}
-                      >
-                        <Photo name={p.name} url={p.imageUrl} height={76} />
-                        <Text numberOfLines={2} style={s.sub}>
-                          {p.name}
-                        </Text>
-                      </Pressable>
+                      <Link asChild href={productHref(item)}>
+                        <Pressable
+                          accessibilityRole="link"
+                          accessibilityLabel={'Reopen ' + p.name}
+                          accessibilityHint="Opens product details"
+                          style={{ width: 132, paddingRight: 10 }}
+                        >
+                          <Photo name={p.name} url={p.imageUrl} height={76} />
+                          <Text numberOfLines={2} style={s.sub}>
+                            {p.name}
+                          </Text>
+                        </Pressable>
+                      </Link>
                     ) : null;
                   }}
                 />
               </>
             )}
             <View style={s.row}>
-              <Text style={s.bold}>
+              <Text accessibilityLiveRegion="polite" style={s.bold}>
                 {ids.length} {ids.length === 1 ? 'product' : 'products'}
               </Text>
               {(!!query || active !== 'All') && (
@@ -149,7 +162,14 @@ export default function ProductsScreen() {
         empty={
           <Animated.View entering={reduced ? undefined : FadeInDown.duration(280)} style={s.box}>
             <Text style={s.title}>
-              <Ionicons name="search-outline" size={26} color={colors.primary} />{' '}
+              <Ionicons
+                aria-hidden
+                accessible={false}
+                importantForAccessibility="no"
+                name="search-outline"
+                size={26}
+                color={colors.primary}
+              />{' '}
               {items.length
                 ? 'No matches' + (query ? ' for “' + query + '”' : '')
                 : 'No products available'}

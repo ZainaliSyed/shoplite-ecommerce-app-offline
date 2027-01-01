@@ -1,31 +1,39 @@
+import { useAnnounce } from '@/shared/ui/Announcements';
 import { cart } from '@/features/cart/model';
 import { IconButton, Stock } from '@/shared/ui/Controls';
 import { createSelector } from '@reduxjs/toolkit';
 import { memo, useRef, useState, type ReactElement } from 'react';
 import { FlatList, View, Pressable, Text, useWindowDimensions } from 'react-native';
-import { router } from 'expo-router';
+import { Link } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, { ZoomIn, useReducedMotion } from 'react-native-reanimated';
 import { products } from '../model/catalog';
 import { toggle, useAppSelector, useAppDispatch } from '@/store';
 import { s, Photo, money, feedback, Button } from '@/shared/ui/shop';
-export const openProduct = (id: string) =>
-  router.push({ pathname: '/product/[id]', params: { id } });
+export const productHref = (id: string) => ({ pathname: '/product/[id]' as const, params: { id } });
+
 export function Heart({ id }: { id: string }) {
+  const announce = useAnnounce();
+  const name = useAppSelector((s) => products.selectById(s, id)?.name ?? id);
   const active = useAppSelector((state) => state.saved.favourites.includes(id)),
     dispatch = useAppDispatch();
   const reduced = useReducedMotion();
   return (
     <Button
       quiet
-      label={active ? 'Remove from favourites' : 'Add to favourites'}
+      selected={active}
+      label={active ? 'Remove ' + name + ' from favourites' : 'Add ' + name + ' to favourites'}
       onPress={() => {
         dispatch(toggle(id));
+        announce(name + (active ? ' removed from favourites' : ' saved to favourites'));
         feedback();
       }}
     >
       <Animated.View key={String(active)} entering={reduced ? undefined : ZoomIn.duration(180)}>
         <Ionicons
+          aria-hidden
+          accessible={false}
+          importantForAccessibility="no"
           size={21}
           name={active ? 'heart' : 'heart-outline'}
           color={active ? '#C22B55' : '#14213D'}
@@ -42,28 +50,40 @@ export const ProductCard = memo(function ProductCard({
   fixed: boolean;
 }) {
   const p = useAppSelector((state) => products.selectById(state, id));
+  const announce = useAnnounce();
   const qty = useAppSelector((s) => s.cart[id] ?? 0);
   const dispatch = useAppDispatch(),
     reduced = useReducedMotion();
   if (!p) return null;
   return (
     <View style={[s.box, { flex: 1, margin: 7, padding: 12 }, fixed && { height: 312 }]}>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={p.name}
-        onPress={() => openProduct(id)}
-        style={({ pressed }) => ({
-          gap: 6,
-          transform: [{ scale: pressed && !reduced ? 0.98 : 1 }],
-        })}
-      >
-        <Photo url={p.imageUrl} name={p.name} height={180} />
-        <View style={s.row}>
-          <Text style={s.sub}>{p.category}</Text>
-          <Stock value={p.stock} />
-        </View>
-        <Text style={s.bold}>{p.name}</Text>
-      </Pressable>
+      <Link href={productHref(id)} asChild>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={[
+            p.name,
+            p.category,
+            money(p.priceCents),
+            p.stock === null
+              ? 'Stock unavailable'
+              : p.stock
+                ? p.stock + ' in stock'
+                : 'Out of stock',
+          ].join(', ')}
+          accessibilityHint="Opens product details"
+          style={({ pressed }) => ({
+            gap: 6,
+            transform: [{ scale: pressed && !reduced ? 0.98 : 1 }],
+          })}
+        >
+          <Photo url={p.imageUrl} name={p.name} height={180} />
+          <View style={[s.row, { flexWrap: 'wrap' }]}>
+            <Text style={s.sub}>{p.category}</Text>
+            <Stock value={p.stock} />
+          </View>
+          <Text style={s.bold}>{p.name}</Text>
+        </Pressable>
+      </Link>
       <View style={[s.row, { marginTop: -10 }]}>
         <Text style={s.price}>{money(p.priceCents)}</Text>
         <IconButton
@@ -73,6 +93,7 @@ export const ProductCard = memo(function ProductCard({
           tone="primary"
           onPress={() => {
             dispatch(cart.change({ id, delta: 1, limit: p.stock ?? 0 }));
+            announce(p.name + ' added to cart. Quantity ' + (qty + 1));
             feedback();
           }}
         />

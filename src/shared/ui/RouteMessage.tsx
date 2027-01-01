@@ -14,6 +14,9 @@ export function RouteMessage({ title, body, action = 'Browse products', href = '
         style={{ backgroundColor: '#E0E9FF', padding: 22, borderRadius: 48 }}
       >
         <Ionicons
+          aria-hidden
+          accessible={false}
+          importantForAccessibility="no"
           name={
             title.includes('cart')
               ? 'bag-outline'

@@ -1,3 +1,4 @@
+import { useAnnounce } from '@/shared/ui/Announcements';
 import { Dock, Stepper, Stock } from '@/shared/ui/Controls';
 import { useState, useCallback } from 'react';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -12,6 +13,7 @@ import { s, Page, Button, money, feedback } from '@/shared/ui/shop';
 export default function ProductRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const p = useAppSelector((state) => products.selectById(state, id));
+  const announce = useAnnounce();
   const qty = useAppSelector((state) => state.cart[id] ?? 0),
     dispatch = useAppDispatch();
   const [desired, setDesired] = useState(1);
@@ -31,7 +33,7 @@ export default function ProductRoute() {
       <Page>
         <View style={s.box}>
           <Zoom key={id} url={p.imageUrl} name={p.name} />
-          <View style={s.row}>
+          <View style={[s.row, { flexWrap: 'wrap' }]}>
             <Text style={s.sub}>{p.category}</Text>
             <Stock value={p.stock} />
             <Heart id={id} />
@@ -41,7 +43,7 @@ export default function ProductRoute() {
           <Text style={s.bold}>About this product</Text>
           <Text style={s.sub}>{p.description}</Text>
           {available > 0 && (
-            <View style={s.row}>
+            <View style={[s.row, { flexWrap: 'wrap' }]}>
               <Text style={s.bold}>Quantity</Text>
               <Stepper
                 qty={amount}
@@ -67,11 +69,12 @@ export default function ProductRoute() {
           disabled={!available}
           onPress={() => {
             dispatch(cart.add({ id, amount, limit: p.stock ?? 0 }));
+            announce(p.name + ' added to cart. Quantity ' + (qty + amount));
             setDesired(1);
             feedback();
           }}
         >
-          <View style={s.row}>
+          <View style={[s.row, { flexWrap: 'wrap' }]}>
             <Text style={[s.bold, { color: 'white' }]}>Add to cart</Text>
             {!!amount && <Text style={{ color: 'white' }}>· {money(p.priceCents * amount)}</Text>}
           </View>

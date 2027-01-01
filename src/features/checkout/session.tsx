@@ -2,15 +2,19 @@ import { createContext, useContext, useReducer, useRef, type ReactNode } from 'r
 import { z } from 'zod';
 import { cart, selectCart } from '@/features/cart/model';
 import { useShop } from '@/store/Bootstrap';
-const required = z.string().trim().min(1, 'This field is required');
+const required = (field: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, field + ' is required');
 export const addressSchema = z
   .object({
-    recipient: required,
-    street: required,
+    recipient: required('Full name'),
+    street: required('Street address'),
     apartment: z.string(),
-    city: required,
+    city: required('City'),
     region: z.string(),
-    country: required,
+    country: required('Country'),
     postal: z.string().trim(),
   })
   .superRefine(({ country, postal }, ctx) => {

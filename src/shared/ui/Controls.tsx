@@ -37,6 +37,9 @@ export function IconButton({
       })}
     >
       <Ionicons
+        aria-hidden
+        accessible={false}
+        importantForAccessibility="no"
         name={icon}
         size={21}
         color={tone === 'primary' ? 'white' : tone === 'danger' ? '#BF2546' : colors.ink}
@@ -67,7 +70,7 @@ export function Stepper({
         onPress={() => onChange(-1)}
       />
       <Animated.Text
-        accessibilityLiveRegion="polite"
+        accessibilityLabel={name + ', quantity ' + qty}
         entering={reduced ? undefined : ZoomIn.duration(160)}
         key={qty}
         style={[s.bold, { minWidth: 26, textAlign: 'center' }]}

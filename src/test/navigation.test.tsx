@@ -1,3 +1,4 @@
+import { AccessibilityInfo } from 'react-native';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { fireEvent } from '@testing-library/react-native';
 import Root from '@/app/_layout';
@@ -31,7 +32,7 @@ function openRoute(initialUrl: string) {
 
 test('opens the first bundled product from the grid', async () => {
   const route = openRoute('/');
-  fireEvent.press(await screen.findByLabelText('Wireless Headphones'));
+  fireEvent.press(await screen.findByLabelText(/^Wireless Headphones, Audio,/));
   expect(await screen.findByText(/20 hours of battery life/)).toBeTruthy();
   expect(route.getPathname()).toBe('/product/1');
 });
@@ -43,7 +44,7 @@ test('unknown product links offer a route back', async () => {
   openRoute('/product/missing');
   expect(await screen.findByText('Product unavailable')).toBeTruthy();
   fireEvent.press(screen.getByText('Browse products'));
-  expect(await screen.findByLabelText('Wireless Headphones')).toBeTruthy();
+  expect(await screen.findByLabelText(/^Wireless Headphones, Audio,/)).toBeTruthy();
 });
 test('switches between shopping tabs', async () => {
   openRoute('/');
@@ -65,7 +66,7 @@ test('card shows its image, price and category and opens the matching product', 
   expect(await screen.findByLabelText('Wireless Headphones image')).toBeTruthy();
   expect(screen.getAllByText('$59.99').length).toBeGreaterThan(0);
   expect(screen.getAllByText('Audio').length).toBeGreaterThan(1);
-  fireEvent.press(screen.getByLabelText('Wireless Headphones'));
+  fireEvent.press(screen.getByLabelText(/^Wireless Headphones, Audio,/));
   expect(await screen.findByText('Add to cart')).toBeTruthy();
   expect(route.getPathname()).toBe('/product/1');
 });
@@ -74,7 +75,7 @@ test('adding from detail updates the tab badge and cart totals', async () => {
   fireEvent.press(await screen.findByText('Add to cart'));
   fireEvent.press(await screen.findByText('View cart · 1 added'));
   expect(await screen.findByText('Grand total')).toBeTruthy();
-  expect(screen.getAllByText('1').length).toBeGreaterThan(1);
+  expect(screen.getByLabelText('Cart, 1 item')).toBeTruthy();
   fireEvent.press(screen.getByLabelText('Increase Wireless Headphones'));
   expect(screen.getAllByText('$119.98')).toHaveLength(3);
 });
@@ -95,7 +96,7 @@ test('TC-119 demo inventory shows without refresh failure messaging', async () =
 test('TC-120 quick add updates cart without opening details', async () => {
   openRoute('/');
   fireEvent.press(await screen.findByLabelText('Quick add Wireless Headphones'));
-  fireEvent.press(screen.getByLabelText('Cart'));
+  fireEvent.press(screen.getByLabelText('Cart, 1 item'));
   expect(await screen.findByText('$59.99 each')).toBeTruthy();
 });
 test('TC-121 sold out quick add disabled', async () => {
@@ -120,7 +121,7 @@ test('TC-123 detail adds selected quantity and enforces cap', async () => {
 test('TC-124 bin and undo restore the last cart line', async () => {
   openRoute('/');
   fireEvent.press(await screen.findByLabelText('Quick add Wireless Headphones'));
-  fireEvent.press(screen.getByLabelText('Cart'));
+  fireEvent.press(screen.getByLabelText('Cart, 1 item'));
   fireEvent.press(await screen.findByLabelText('Remove Wireless Headphones'));
   expect(screen.getByText('Your cart is empty')).toBeTruthy();
   fireEvent.press(screen.getByLabelText('Undo'));
@@ -128,12 +129,52 @@ test('TC-124 bin and undo restore the last cart line', async () => {
 });
 test('TC-125 reduced motion still allows saving an item', async () => {
   openRoute('/product/2');
-  fireEvent.press(await screen.findByLabelText('Add to favourites'));
-  expect(screen.getByLabelText('Remove from favourites')).toBeTruthy();
+  fireEvent.press(await screen.findByLabelText('Add Smartwatch Pro to favourites'));
+  expect(screen.getByLabelText('Remove Smartwatch Pro from favourites')).toBeTruthy();
 });
 test('TC-126 clear icon restores all search results', async () => {
   openRoute('/');
   fireEvent.changeText(await screen.findByLabelText('Search products'), 'sneakers');
   fireEvent.press(screen.getByLabelText('Clear search'));
   expect(screen.getByText('40 products')).toBeTruthy();
+});
+
+test('TC-136 product link describes the item and destination', async () => {
+  openRoute('/');
+  const card = await screen.findByLabelText('Wireless Headphones, Audio, $59.99, 12 in stock');
+  expect(card).toHaveProp('accessibilityHint', 'Opens product details');
+});
+test('TC-137 category selection moves to the active tab', async () => {
+  openRoute('/');
+  fireEvent.press(await screen.findByLabelText('Audio'));
+  expect(screen.getByLabelText('Audio')).toBeSelected();
+  expect(screen.getByLabelText('All')).not.toBeSelected();
+});
+test('TC-138 favourites expose state and announce both actions', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  try {
+    openRoute('/');
+    fireEvent.press(await screen.findByLabelText('Add Wireless Headphones to favourites'));
+    const remove = screen.getByLabelText('Remove Wireless Headphones from favourites');
+    expect(remove).toBeSelected();
+    expect(announce).toHaveBeenCalledWith('Wireless Headphones saved to favourites');
+    fireEvent.press(remove);
+    expect(announce).toHaveBeenCalledWith('Wireless Headphones removed from favourites');
+  } finally {
+    announce.mockRestore();
+  }
+});
+test('TC-139 quick add announces quantity and updates the cart name', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  try {
+    openRoute('/');
+    const add = await screen.findByLabelText('Quick add Wireless Headphones');
+    fireEvent.press(add);
+    expect(screen.getByLabelText('Cart, 1 item')).toBeTruthy();
+    fireEvent.press(add);
+    expect(screen.getByLabelText('Cart, 2 items')).toBeTruthy();
+    expect(announce).toHaveBeenCalledWith('Wireless Headphones added to cart. Quantity 2');
+  } finally {
+    announce.mockRestore();
+  }
 });

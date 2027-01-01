@@ -1,3 +1,4 @@
+import { Announcements } from '@/shared/ui/Announcements';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Bootstrap } from '@/store/Bootstrap';
 import { ThemeProvider } from '@react-navigation/native';
@@ -21,20 +22,24 @@ export default function RootLayout() {
       <Provider store={store}>
         <ThemeProvider value={theme}>
           <StatusBar style="dark" />
-          <Bootstrap>
-            <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerBackTitle: '' }}>
-              <Stack.Screen name="(tabs)" options={{ title: 'ShopLite', headerShown: false }} />
-              <Stack.Screen
-                name="product/[id]"
-                options={{
-                  title: 'Product details',
-                  headerBackButtonDisplayMode: 'minimal',
-                  headerBackTitle: '',
-                }}
-              />
-              <Stack.Screen name="checkout" options={{ title: 'ShopLite', headerShown: false }} />
-            </Stack>
-          </Bootstrap>
+          <Announcements>
+            <Bootstrap>
+              <Stack
+                screenOptions={{ headerBackButtonDisplayMode: 'minimal', headerBackTitle: '' }}
+              >
+                <Stack.Screen name="(tabs)" options={{ title: 'ShopLite', headerShown: false }} />
+                <Stack.Screen
+                  name="product/[id]"
+                  options={{
+                    title: 'Product details',
+                    headerBackButtonDisplayMode: 'minimal',
+                    headerBackTitle: '',
+                  }}
+                />
+                <Stack.Screen name="checkout" options={{ title: 'ShopLite', headerShown: false }} />
+              </Stack>
+            </Bootstrap>
+          </Announcements>
         </ThemeProvider>
       </Provider>
     </GestureHandlerRootView>

@@ -1,3 +1,4 @@
+import { verifyAccessibility } from './accessibility.mts';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFileSync, statSync } from 'node:fs';
@@ -68,7 +69,7 @@ try {
   await click('Reset');
   await click('Close');
   done(130);
-  await click('Add to favourites');
+  await click('Add Wireless Headphones to favourites');
   await click('Add to cart');
   const add = control('Add to cart');
   const before = await add.boundingBox();
@@ -91,7 +92,7 @@ try {
   await control('Checkout').waitFor();
   done(133);
   await click('Favourites');
-  await control('Wireless Headphones').waitFor();
+  await page.getByRole('link', { name: /^Wireless Headphones, Audio,/ }).waitFor();
   await page.waitForFunction(() =>
     Array.from(document.images).some(
       (i) => i.naturalWidth === 1000 && i.getBoundingClientRect().width > 0,
@@ -103,6 +104,14 @@ try {
   await control('Quick add Wireless Headphones').waitFor();
   assert.deepEqual(remote, []);
   done(135);
+  const keyboard = await browser.newPage({
+    serviceWorkers: 'block',
+    reducedMotion: 'reduce',
+    viewport: { width: 390, height: 780 },
+  });
+  keyboard.setDefaultTimeout(4000);
+  await keyboard.route('https://mocki.io/**', (route) => route.fulfill({ status: 404 }));
+  await verifyAccessibility(keyboard, 'http://127.0.0.1:' + addr.port);
 } finally {
   await browser.close();
   server.close();

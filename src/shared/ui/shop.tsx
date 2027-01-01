@@ -13,12 +13,14 @@ export function Button({
   onPress,
   disabled = false,
   quiet = false,
+  selected,
   children,
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   quiet?: boolean;
+  selected?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -26,7 +28,8 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={label}
       disabled={disabled}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, selected }}
+      aria-pressed={selected}
       onPress={onPress}
       style={({ pressed }) => [
         s.button,

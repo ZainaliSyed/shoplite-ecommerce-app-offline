@@ -260,3 +260,20 @@ Run npm run check for TC-116–127 and npm run test:web for TC-128–135. Result
 | TC-133 | Checkout remains visible and returns after removal and Undo. |
 | TC-134 | Saved products show an image offline. |
 | TC-135 | History and grid items appear without requesting Picsum. |
+
+## Accessibility regression checks
+
+Run npm run check for TC-136–139 and npm run test:web for TC-140–145.
+
+| Case | Expected result |
+| --- | --- |
+| TC-136 | A product link describes name, category, price, stock and destination. |
+| TC-137 | Audio becomes selected and All loses selection. |
+| TC-138 | Saving and removing a favourite updates the control and announces the item. |
+| TC-139 | Quick add announces quantity and the cart label switches from singular to plural. |
+| TC-140 | Tab reaches a category and product link with visible focus. Enter activates each. |
+| TC-141 | Escape dismisses zoom and returns focus to its trigger. |
+| TC-142 | Saving a product exposes the pressed state and updates the polite live region. |
+| TC-143 | A recently viewed item opens from the keyboard. |
+| TC-144 | Each required input exposes invalid state and references its own validation message. |
+| TC-145 | With reduced motion requested, a keyboard user can complete checkout and return to shopping. |
