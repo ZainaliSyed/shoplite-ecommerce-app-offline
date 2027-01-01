@@ -30,39 +30,26 @@ try {
     reducedMotion: 'reduce',
   });
   page.setDefaultTimeout(9000);
-  const remote: string[] = [];
-  page.on('request', (r) => {
-    if (r.url().includes('picsum.photos')) remote.push(r.url());
-  });
+  const photoUrl = 'https://picsum.photos/id/1010/300/200';
+  const fixture = {
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="blue"/></svg>',
+  };
+  await page.context().route('https://mocki.io/**', (route) => route.fulfill({ status: 404 }));
+  await page.context().route('https://picsum.photos/**', (route) => route.fulfill(fixture));
   const control = (name: string) => page.getByLabel(name, { exact: true }).last();
   const click = (name: string) => control(name).click();
   const done = (id: number) => console.log('Passed TC-' + id);
   await page.goto('http://127.0.0.1:' + addr.port + '/product/1');
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  assert.equal(
-    await page.evaluate(async () => {
-      const key = (await caches.keys()).find((k) => k.startsWith('shoplite-'));
-      if (!key) return 0;
-      const cache = await caches.open(key);
-      const images = (await cache.keys()).filter((k) => k.url.endsWith('.webp'));
-      for (const image of images) {
-        const response = await cache.match(image);
-        if (!response) throw Error('missing photo');
-        const bitmap = await createImageBitmap(await response.blob());
-        if (bitmap.width !== 1000 || bitmap.height !== 1000) throw Error('wrong size');
-        bitmap.close();
-      }
-      return images.length;
-    }),
-    40,
-  );
+  await page.reload();
+  await page.waitForFunction(async (url) => !!(await caches.match(url)), photoUrl);
+  await page.context().unroute('https://picsum.photos/**');
   done(128);
   await page.context().setOffline(true);
   await page.reload();
   await control('Zoom image').waitFor();
-  await page.waitForFunction(() =>
-    Array.from(document.images).some((i) => i.naturalWidth === 1000),
-  );
+  await page.waitForFunction(() => Array.from(document.images).some((i) => i.naturalWidth === 300));
   done(129);
   await click('Zoom image');
   await click('Zoom in');
@@ -81,9 +68,7 @@ try {
   await click('View cart · 1 added');
   await page.reload();
   await control('Checkout').waitFor();
-  await page.waitForFunction(() =>
-    Array.from(document.images).some((i) => i.naturalWidth === 1000),
-  );
+  await page.waitForFunction(() => Array.from(document.images).some((i) => i.naturalWidth === 300));
   done(132);
   const checkout = await control('Checkout').boundingBox();
   assert(checkout && checkout.y + checkout.height <= 700);
@@ -95,14 +80,16 @@ try {
   await page.getByRole('link', { name: /^Wireless Headphones, Audio,/ }).waitFor();
   await page.waitForFunction(() =>
     Array.from(document.images).some(
-      (i) => i.naturalWidth === 1000 && i.getBoundingClientRect().width > 0,
+      (i) => i.naturalWidth === 300 && i.getBoundingClientRect().width > 0,
     ),
   );
   done(134);
   await click('Products');
   await control('Reopen Wireless Headphones').waitFor();
   await control('Quick add Wireless Headphones').waitFor();
-  assert.deepEqual(remote, []);
+  await page.goto('http://127.0.0.1:' + addr.port + '/product/40');
+  await page.getByText('Image unavailable', { exact: true }).waitFor();
+  assert.equal(await control('Zoom image').count(), 0);
   done(135);
   const keyboard = await browser.newPage({
     serviceWorkers: 'block',
@@ -111,6 +98,7 @@ try {
   });
   keyboard.setDefaultTimeout(4000);
   await keyboard.route('https://mocki.io/**', (route) => route.fulfill({ status: 404 }));
+  await keyboard.route('https://picsum.photos/**', (route) => route.fulfill(fixture));
   await verifyAccessibility(keyboard, 'http://127.0.0.1:' + addr.port);
 } finally {
   await browser.close();

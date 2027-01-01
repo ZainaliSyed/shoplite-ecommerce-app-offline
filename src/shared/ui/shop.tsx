@@ -1,4 +1,4 @@
-import { productImage } from '@/features/catalog/data/productImages';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState, type ReactNode } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { Image } from 'expo-image';
@@ -45,9 +45,20 @@ export function Button({
     </Pressable>
   );
 }
-export function Photo({ url, name, height = 180 }: { url: string; name: string; height?: number }) {
-  const source = productImage(url, name);
-  const [failed, setFailed] = useState('');
+type PhotoProps = {
+  url: string;
+  name: string;
+  height?: number | '100%';
+  detail?: boolean;
+  onReady?: () => void;
+};
+export function Photo(props: PhotoProps) {
+  return <RemotePhoto key={props.url} {...props} />;
+}
+function RemotePhoto({ url, name, height = 180, detail = false, onReady }: PhotoProps) {
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>(
+    /^https?:\/\//i.test(url) ? 'loading' : 'failed',
+  );
   return (
     <View
       style={{
@@ -59,18 +70,40 @@ export function Photo({ url, name, height = 180 }: { url: string; name: string; 
         borderRadius: 14,
       }}
     >
-      {failed === url || source === undefined ? (
-        <Text style={s.sub}>📦 Image unavailable</Text>
+      {state === 'failed' ? (
+        <View
+          accessible
+          accessibilityRole="image"
+          accessibilityLabel={name + ' image unavailable'}
+          style={{ alignItems: 'center', gap: 6 }}
+        >
+          <Ionicons aria-hidden name="image-outline" size={30} color="#68758A" />
+          {detail && <Text style={s.sub}>Image unavailable</Text>}
+        </View>
       ) : (
-        <Image
-          source={source}
-          accessibilityLabel={name + ' image'}
-          style={StyleSheet.absoluteFill}
-          recyclingKey={url}
-          cachePolicy="memory-disk"
-          contentFit="contain"
-          onError={() => setFailed(url)}
-        />
+        <>
+          <Image
+            source={url}
+            accessibilityLabel={name + ' image'}
+            style={StyleSheet.absoluteFill}
+            recyclingKey={url}
+            cachePolicy="memory-disk"
+            contentFit="contain"
+            onLoad={() => {
+              setState('ready');
+              onReady?.();
+            }}
+            onError={() => setState('failed')}
+          />
+          {state === 'loading' && (
+            <View
+              testID="image-skeleton"
+              pointerEvents="none"
+              aria-hidden
+              style={[StyleSheet.absoluteFill, { backgroundColor: '#E4E9F1' }]}
+            />
+          )}
+        </>
       )}
     </View>
   );

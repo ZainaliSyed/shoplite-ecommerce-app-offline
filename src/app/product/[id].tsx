@@ -32,7 +32,7 @@ export default function ProductRoute() {
     <View style={{ flex: 1 }}>
       <Page>
         <View style={s.box}>
-          <Zoom key={id} url={p.imageUrl} name={p.name} />
+          <Zoom key={p.imageUrl} url={p.imageUrl} name={p.name} />
           <View style={[s.row, { flexWrap: 'wrap' }]}>
             <Text style={s.sub}>{p.category}</Text>
             <Stock value={p.stock} />

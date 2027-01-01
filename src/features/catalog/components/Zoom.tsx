@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { productImage } from '@/features/catalog/data/productImages';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
@@ -12,9 +12,8 @@ import {
 } from 'react-native';
 import { GestureDetector, Gesture, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, clamp } from 'react-native-reanimated';
-import { Image } from 'expo-image';
+import { Photo, s } from '@/shared/ui/shop';
 import { IconButton } from '@/shared/ui/Controls';
-import { s } from '@/shared/ui/shop';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 export default function Zoom({ url, name }: { url: string; name: string }) {
   const trigger = useRef<View>(null);
@@ -23,9 +22,9 @@ export default function Zoom({ url, name }: { url: string; name: string }) {
     const tag = findNodeHandle(trigger.current);
     if (tag != null) AccessibilityInfo.setAccessibilityFocus(tag);
   }
-  const source = productImage(url, name);
+
   const [open, setOpen] = useState(false),
-    [failed, setFailed] = useState(false);
+    [ready, setReady] = useState(false);
   const scale = useSharedValue(1),
     base = useSharedValue(1),
     x = useSharedValue(0),
@@ -87,32 +86,30 @@ export default function Zoom({ url, name }: { url: string; name: string }) {
     if (Platform.OS === 'android') requestAnimationFrame(restoreFocus);
     change(1);
   }
-  if (failed || source === undefined) return <Text style={s.sub}>📦 Image unavailable</Text>;
+
   return (
     <>
       <Pressable
         ref={trigger}
         accessibilityRole="button"
-        accessibilityLabel="Zoom image"
+        disabled={!ready}
+        accessible={ready}
+        accessibilityLabel={ready ? 'Zoom image' : undefined}
         onPress={show}
       >
-        <Image
-          source={source}
-          accessibilityLabel={name}
-          contentFit="contain"
-          style={{ height: 300, backgroundColor: '#F3F5F9', borderRadius: 20 }}
-          onError={() => setFailed(true)}
-        />
-        <Text style={s.sub}>
-          <Ionicons
-            aria-hidden
-            accessible={false}
-            importantForAccessibility="no"
-            name="expand-outline"
-            size={16}
-          />{' '}
-          Tap to zoom
-        </Text>
+        <Photo url={url} name={name} height={300} detail onReady={() => setReady(true)} />
+        {ready && (
+          <Text style={s.sub}>
+            <Ionicons
+              aria-hidden
+              accessible={false}
+              importantForAccessibility="no"
+              name="expand-outline"
+              size={16}
+            />{' '}
+            Tap to zoom
+          </Text>
+        )}
       </Pressable>
       <Modal
         onDismiss={Platform.OS === 'ios' ? restoreFocus : undefined}
@@ -163,12 +160,7 @@ export default function Zoom({ url, name }: { url: string; name: string }) {
                   }}
                 >
                   <Animated.View style={[{ flex: 1 }, style]}>
-                    <Image
-                      source={source}
-                      contentFit="contain"
-                      style={{ flex: 1 }}
-                      accessibilityLabel={name}
-                    />
+                    <Photo url={url} name={name} height="100%" detail />
                   </Animated.View>
                 </View>
               </GestureDetector>

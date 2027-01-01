@@ -14,7 +14,27 @@ self.addEventListener('activate', (event) =>
 self.addEventListener('fetch', (event) => {
   const request = event.request,
     url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.method !== 'GET') return;
+  if (request.destination === 'image' && url.origin === 'https://picsum.photos') {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(version);
+        const saved = await cache.match(request);
+        if (saved) return saved;
+        const response = await fetch(request);
+        if (response.ok || response.type === 'opaque') {
+          try {
+            await cache.put(request, response.clone());
+          } catch {
+            /* Storage may be full. */
+          }
+        }
+        return response;
+      })(),
+    );
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
   const file = request.mode === 'navigate' ? '/index.html' : url.pathname;
   if (files.includes(file))
     event.respondWith(

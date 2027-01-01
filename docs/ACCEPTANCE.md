@@ -240,8 +240,8 @@ Run npm run check for TC-116–127 and npm run test:web for TC-128–135. Result
 
 | ID | Expected result |
 | --- | --- |
-| TC-116 | Every supplied product resolves to its indexed local photo. |
-| TC-117 | All 40 files are distinct WebP assets. |
+| TC-116 | All 40 products retain their supplied image URLs. |
+| TC-117 | Loading skeleton disappears on success and resets on URL changes. |
 | TC-118 | An unrelated API product retains its remote URL. Missing sources use fallback handling. |
 | TC-119 | The local header says Demo inventory with no retry message. |
 | TC-120 | Quick add changes the cart from the grid. |
@@ -252,14 +252,14 @@ Run npm run check for TC-116–127 and npm run test:web for TC-128–135. Result
 | TC-125 | Reduced motion preserves favourite behavior. |
 | TC-126 | The clear icon resets the search. |
 | TC-127 | A load error displays the local fallback. |
-| TC-128 | All 40 cached photos decode at 1000 × 1000. |
+| TC-128 | The service worker caches a requested sample image. |
 | TC-129 | A direct detail page reloads offline with a visible image. |
 | TC-130 | Offline zoom opens, enlarges, resets and closes. |
 | TC-131 | The purchase action stays in place during detail scrolling. |
 | TC-132 | The cart and photo persist after offline reload. |
 | TC-133 | Checkout remains visible and returns after removal and Undo. |
 | TC-134 | Saved products show an image offline. |
-| TC-135 | History and grid items appear without requesting Picsum. |
+| TC-135 | History and grid remain usable offline. Uncached detail shows a placeholder with zoom disabled. |
 
 ## Accessibility regression checks
 

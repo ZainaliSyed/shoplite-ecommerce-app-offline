@@ -125,7 +125,7 @@ exports[`CartScreen with two headphones 1`] = `
                     source={
                       [
                         {
-                          "testUri": "../../../assets/products/1.webp",
+                          "uri": "https://picsum.photos/id/1010/300/200",
                         },
                       ]
                     }
@@ -140,6 +140,25 @@ exports[`CartScreen with two headphones 1`] = `
                     }
                     top={0}
                     transition={null}
+                  />
+                  <View
+                    aria-hidden={true}
+                    pointerEvents="none"
+                    style={
+                      [
+                        {
+                          "bottom": 0,
+                          "left": 0,
+                          "position": "absolute",
+                          "right": 0,
+                          "top": 0,
+                        },
+                        {
+                          "backgroundColor": "#E4E9F1",
+                        },
+                      ]
+                    }
+                    testID="image-skeleton"
                   />
                 </View>
               </View>

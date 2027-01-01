@@ -19,11 +19,11 @@ The 145 cases in ACCEPTANCE.md are a specification. A row below describes eviden
 
 - npm run check passed with 5 suites, 41 tests and 1 snapshot. The strict configuration covers source, mocks and tests.
 - Expo production exports completed for Android, iOS and web. Native screenshots use Expo Go. No signed standalone build was verified.
-- Screenshots show actual app renders. The catalog contact sheet shows all forty bundled WebP assets.
+- Screenshots show actual app renders. Existing screenshots predate the switch to sample URLs.
 
 ## UI refinement verification
 
-TC-116–127 are Jest cases in photos.test.tsx and navigation.test.tsx. TC-128–135 passed in headless Chrome against the production web export. The test decodes every cached image and reloads a direct product URL and cart while offline. The updated Android and iOS export manifests each contain 40 WebP assets. Android release cold launch in airplane mode passed. iOS airplane mode remains unverified.
+TC-116–127 are Jest cases in photos.test.tsx and navigation.test.tsx. TC-128–135 passed in headless Chrome against the production web export. Chrome uses controlled image responses at sample URLs to verify cached images, offline navigation and the uncached fallback. Android release cold launch in airplane mode passed. iOS airplane mode remains unverified.
 
 Android Expo Go showed the refined grid. Quick add, cart navigation and swipe removal produced the Undo snackbar. The iOS simulator showed the headphone image and a chevron-only back control. Chrome also completed review, simulated decline, retry and confirmation. Physical pinch behavior and screen reader traversal still require manual checks.
 
@@ -37,7 +37,7 @@ TC-136–139 passed in Jest. TC-140–145 passed in Chrome against the productio
 
 In Expo Go, the iPhone 16 Pro simulator exposed product descriptions and favourite state in the accessibility tree. The Android emulator showed TalkBack focus on the category controls at 1.65× font scale. Spoken feedback and full VoiceOver and TalkBack checkout remain unverified.
 
-## Installed release checks
+## Installed release checks before the image source change
 
 - iPhone 16 Pro simulator and Pixel 8 Pro emulator opened myshoplite://product/1 from cold start and myshoplite://product/2 while running. Both restored the saved favourite and one cart item after termination.
 - iOS passed zoom, reset and chevron dismissal. At accessibility-medium text size, entering a name in the address input displayed its value separately from the label.

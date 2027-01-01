@@ -1,36 +1,30 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { productImage, photos } from '@/features/catalog/data/productImages';
+import sample from '@/features/catalog/data/sample.json';
 import { readBundle } from '@/features/catalog/data/bundle';
 import { Photo } from '@/shared/ui/shop';
-const items = readBundle();
-test('TC-116 every sample resolves to its own indexed asset', () => {
-  expect(Object.keys(photos)).toHaveLength(40);
-  for (const item of items) {
-    expect(photos[item.id]).toBeDefined();
-    expect(productImage(item.imageUrl, item.name)).toBe(photos[item.id]);
-  }
+import Zoom from '@/features/catalog/components/Zoom';
+jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
+const url = readBundle()[0]!.imageUrl;
+test('TC-116 all 40 catalog images use the original URLs', () => {
+  expect(readBundle()).toHaveLength(40);
+  expect(readBundle().map((item) => item.imageUrl)).toEqual(sample.map((item) => item.image));
 });
-test('TC-117 forty distinct WebP files exist', () => {
-  const hashes = items.map((item) => {
-    const file = readFileSync('assets/products/' + item.id + '.webp');
-    expect(file.toString('ascii', 8, 12)).toBe('WEBP');
-    return createHash('sha256').update(file).digest('hex');
-  });
-  expect(new Set(hashes).size).toBe(40);
+test('TC-117 skeleton clears after loading and a recycled photo starts fresh', () => {
+  const view = render(<Photo url={url} name="Item" />);
+  expect(view.getByTestId('image-skeleton', { includeHiddenElements: true })).toBeTruthy();
+  fireEvent(view.getByLabelText('Item image'), 'load', { nativeEvent: {} });
+  expect(view.queryByTestId('image-skeleton', { includeHiddenElements: true })).toBeNull();
+  view.rerender(<Photo url={url + '2'} name="Next" />);
+  expect(view.getByTestId('image-skeleton', { includeHiddenElements: true })).toBeTruthy();
 });
-test('TC-118 URL reuse cannot mislabel a remote product', () => {
-  const url = items[0]?.imageUrl ?? '';
-  expect(productImage(url, 'Unrelated')).toBe(url);
-  expect(productImage('', 'Missing')).toBeUndefined();
+test('TC-118 missing URL shows an accessible placeholder', () => {
+  const view = render(<Photo url="" name="Item" />);
+  expect(view.getByLabelText('Item image unavailable')).toBeTruthy();
 });
-test('TC-127 broken image falls back to local placeholder', () => {
-  const item = items[0];
-  if (!item) throw Error('missing item');
-  const view = render(<Photo url={item.imageUrl} name={item.name} />);
-  fireEvent(view.getByLabelText(item.name + ' image'), 'error', {
-    nativeEvent: { error: 'missing' },
-  });
-  expect(view.getByText(/Image unavailable/)).toBeTruthy();
+test('TC-127 failed detail image has a placeholder and no zoom action', () => {
+  const view = render(<Zoom url={url} name="Item" />);
+  expect(view.queryByLabelText('Zoom image')).toBeNull();
+  fireEvent(view.getByLabelText('Item image'), 'error', { nativeEvent: { error: 'offline' } });
+  expect(view.getByText('Image unavailable')).toBeTruthy();
+  expect(view.queryByLabelText('Zoom image')).toBeNull();
 });

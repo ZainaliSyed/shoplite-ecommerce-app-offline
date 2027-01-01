@@ -5,8 +5,6 @@ const paths = readdirSync('dist', { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile() && e.name !== 'sw.js')
   .map((e) => (e.parentPath + '/' + e.name).slice(4))
   .sort();
-if (paths.filter((p) => p.endsWith('.webp')).length < 40)
-  throw Error('Product photos missing from export');
 const hash = createHash('sha256');
 for (const file of paths) hash.update(file).update(readFileSync('dist' + file));
 const worker = readFileSync('scripts/worker.js', 'utf8');
