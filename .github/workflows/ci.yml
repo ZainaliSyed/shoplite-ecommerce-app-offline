@@ -1,0 +1,34 @@
+name: ShopLite CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.17.1
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - name: Jest and coverage
+        run: npm test -- --coverage --collectCoverageFrom='src/**/*.{ts,tsx}' --collectCoverageFrom='!src/test/**' --coverageReporters=text --coverageReporters=html --coverageReporters=json-summary
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shoplite-coverage
+          path: coverage/
+          if-no-files-found: error
+      - name: Build production web app and test offline shopping
+        run: npm run test:web
+        env:
+          EXPO_OFFLINE: '1'

@@ -1,10 +1,39 @@
 # ShopLite
 
-A React Native and Expo shopping demo for iOS, Android and web. Browse a local catalog, search by name, filter by category, save products, adjust a cart and simulate checkout. No account, credentials or payment provider are required.
+[![ShopLite CI](https://github.com/ZainaliSyed/shoplite-ecommerce-app-offline/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ZainaliSyed/shoplite-ecommerce-app-offline/actions/workflows/ci.yml)
+![React Native 0.81](https://img.shields.io/badge/React_Native-0.81-155B77?logo=react)
+![Expo SDK 54](https://img.shields.io/badge/Expo-SDK_54-111827?logo=expo)
+![Strict TypeScript](https://img.shields.io/badge/TypeScript-strict-23579B?logo=typescript&logoColor=white)
+![Redux Toolkit](https://img.shields.io/badge/Redux-Toolkit-6841A5?logo=redux&logoColor=white)
 
-The screenshots below show the production web build using the supplied Picsum URLs at 410 and 1100 CSS pixels.
+![ShopLite catalog and shopping cart](docs/social-preview.jpg)
 
-[Products](docs/screenshots/products.png) · [Tablet web](docs/screenshots/web.png) · [Detail](docs/screenshots/detail.png) · [Image zoom](docs/screenshots/zoom.png) · [Favourites](docs/screenshots/favourites.png) · [Cart](docs/screenshots/cart.png) · [Review](docs/screenshots/review.png) · [Confirmation](docs/screenshots/confirmation.png)
+Browse 40 sample products, save favourites and complete a mock checkout. ShopLite keeps the catalog and cart available offline across iOS, Android and web.
+
+[Quick start](#run-locally) · [Architecture](#architecture) · [Verification](docs/VERIFICATION.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/ZainaliSyed/shoplite-ecommerce-app-offline/releases)
+
+## Shopping flow
+
+| Products                                  | Details                                         | Cart                               | Favourites                                         |
+| ----------------------------------------- | ----------------------------------------------- | ---------------------------------- | -------------------------------------------------- |
+| ![Catalog](docs/screenshots/products.png) | ![Product details](docs/screenshots/detail.png) | ![Cart](docs/screenshots/cart.png) | ![Saved products](docs/screenshots/favourites.png) |
+
+The catalog switches to two columns at 768 logical pixels. The web preview below uses a 1100 px viewport.
+
+![Two-column web catalog](docs/screenshots/web.png)
+
+[Image zoom](docs/screenshots/zoom.png) · [Order review](docs/screenshots/review.png) · [Confirmation](docs/screenshots/confirmation.png)
+
+## Feature checklist
+
+- [x] Search, responsive product cards, stock limits and cart totals
+- [x] Animated category tabs and pinch-to-zoom images
+- [x] Persistent cart, favourites and ten recently viewed products
+- [x] Cached catalog, offline image fallback and pull-to-refresh
+- [x] Address validation, order review and mock payment
+- [x] Native and web deep links, accessible labels and keyboard checkout
+- [x] Memoized selectors, virtualized lists, conditional getItemLayout and lazy image loading
+- [x] Strict TypeScript, ESLint, Prettier and 41 Jest tests
 
 ## Run locally
 
@@ -50,6 +79,23 @@ adb shell am start -a android.intent.action.VIEW -d "myshoplite://product/2"
 
 For Expo Go use the Metro URL with /--/product/2 appended, for example exp://127.0.0.1:8081/--/product/2 on an iOS simulator. [Android catalog](docs/screenshots/android.png)
 
+## Architecture
+
+```mermaid
+flowchart TD
+    Routes[Expo Router] --> Screens[Catalog, favourites and cart]
+    Routes --> Checkout[Checkout session]
+    Checkout --> Store[Redux Toolkit]
+    Screens --> Store
+    Store --> Repository[Catalog repository]
+    Repository --> API[Mocki API]
+    Store --> Sample[Bundled sample.json]
+    Store <--> Storage[AsyncStorage]
+    Checkout --> Payment[Mock payment]
+```
+
+The store starts with the bundled catalog, restores a valid cache and requests fresh products. Checkout keeps the address in memory. See the [architecture diagrams](docs/ARCHITECTURE.md) for the data flows.
+
 ## Technical decisions
 
 - Expo Router owns the root stack, tab bar and checkout stack. React Native StyleSheet and navigation theme tokens provide shared presentation. The grid changes column count at 768 logical pixels.
@@ -74,6 +120,8 @@ FlatList virtualizes grid rows and recent items. Fixed-size rows use getItemLayo
 The first headless Chrome production-export baseline used 30 alternating search events with two animation frames after each input. The 95th percentile was 33.7 ms at 40 items and 34.0 ms at 1,000 items. These figures include frame scheduling and exclude remote image loading. They do not establish physical-device latency or an improvement over a previous version. See [verification notes](docs/VERIFICATION.md).
 
 ## Quality checks
+
+[GitHub Actions](https://github.com/ZainaliSyed/shoplite-ecommerce-app-offline/actions/workflows/ci.yml) runs on pushes and pull requests. Open a completed run and download **shoplite-coverage** for the HTML report and JSON summary. The web job builds the production export and checks offline and keyboard shopping in Chrome.
 
 ```sh
 npm run check
